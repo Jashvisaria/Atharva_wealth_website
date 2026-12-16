@@ -65,6 +65,12 @@ const auth = { 'x-requested-with': 'aw-admin', cookie };
 assert.equal((await call(posts, { method: 'POST', headers: { cookie }, body: { title: 'x', body: 'y' } })).statusCode, 403); // CSRF header required
 assert.equal((await call(posts, { method: 'POST', headers: { cookie: cookie.slice(0, -2) + 'zz', 'x-requested-with': 'aw-admin' }, body: { title: 'x', body: 'y' } })).statusCode, 401); // tampered cookie
 
+// ADMIN_NAME is accepted when ADMIN_USERNAME is unset (value trimmed)
+{ const keep = process.env.ADMIN_USERNAME; delete process.env.ADMIN_USERNAME; process.env.ADMIN_NAME = '  staff2  ';
+  assert.equal((await call(login, { method: 'POST', body: { username: 'staff2', password: 'correct horse battery' } })).statusCode, 200);
+  assert.equal((await call(login, { method: 'POST', body: { username: 'staff', password: 'correct horse battery' } })).statusCode, 401);
+  delete process.env.ADMIN_NAME; process.env.ADMIN_USERNAME = keep; }
+
 // create / publish / read
 r = await call(posts, { method: 'POST', headers: auth, body: { title: 'SIP vs Lumpsum: What Works in 2026?', body: '## Heading\n\nHello **world** <script>alert(1)</script> [site](https://example.com)\n\n- a\n- b', category: 'Mutual Funds', summary: 'A short summary.', status: 'draft' } });
 assert.equal(r.statusCode, 201, r.body);

@@ -39,14 +39,15 @@ function verify(token) {
 }
 
 export function credentialsMatch(username, password) {
-  const u = process.env.ADMIN_USERNAME || '', p = process.env.ADMIN_PASSWORD || '';
+  const u = String(process.env.ADMIN_USERNAME || process.env.ADMIN_NAME || '').trim();
+  const p = String(process.env.ADMIN_PASSWORD || '');
   if (!u || !p) {
-    const e = new Error('ADMIN_USERNAME / ADMIN_PASSWORD are not configured.');
+    const e = new Error('ADMIN_USERNAME (or ADMIN_NAME) / ADMIN_PASSWORD are not configured.');
     e.status = 503;
     throw e;
   }
   // Evaluate both to keep timing uniform.
-  const okU = safeEqual(username, u), okP = safeEqual(password, p);
+  const okU = safeEqual(String(username).trim(), u), okP = safeEqual(password, p);
   return okU && okP;
 }
 
