@@ -1,6 +1,6 @@
 // Cover-image upload to a public Supabase Storage bucket. The browser sends a (pre-resized) data URL.
 import crypto from 'node:crypto';
-import { send, methodNotAllowed, body } from '../_lib/http.js';
+import { send, methodNotAllowed, body, errorInfo } from '../_lib/http.js';
 import { requireStaff } from '../_lib/auth.js';
 import { uploadPublicImage } from '../_lib/supabase.js';
 
@@ -26,6 +26,6 @@ export default async function handler(req, res) {
   } catch (e) {
     if (res.writableEnded) return;
     console.error('upload:', e.message);
-    return send(res, 500, { error: 'Upload failed.' });
+    return send(res, 500, { error: 'Upload failed.', ...errorInfo(e) });
   }
 }

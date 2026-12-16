@@ -36,3 +36,18 @@ export function rateLimited(key, max, windowMs) {
   if (buckets.size > 5000) buckets.clear();
   return hits.length > max;
 }
+
+// Error info that is safe to show a signed-in staff member in DevTools: keys/tokens are redacted and length is capped.
+const redact = v => String(v ?? '')
+  .replace(/sb_(secret|publishable)_[A-Za-z0-9_-]+/g, '[redacted-key]')
+  .replace(/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*/g, '[redacted-jwt]')
+  .slice(0, 400);
+export function errorInfo(e) {
+  const d = e && typeof e.detail === 'object' && e.detail ? e.detail : {};
+  return {
+    detail: redact(e && e.message),
+    code: d.code || d.statusCode || d.error ? redact(d.code || d.statusCode || d.error) : undefined,
+    hint: d.hint ? redact(d.hint) : undefined,
+    upstreamStatus: e && e.upstreamStatus,
+  };
+}

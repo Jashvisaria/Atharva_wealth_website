@@ -1,4 +1,4 @@
-import { send, methodNotAllowed, body } from '../../_lib/http.js';
+import { send, methodNotAllowed, body, errorInfo } from '../../_lib/http.js';
 import { requireStaff } from '../../_lib/auth.js';
 import { sb } from '../../_lib/supabase.js';
 import { cleanPostInput, slugify, uniqueSlug, readingMinutes } from '../../_lib/content.js';
@@ -26,6 +26,7 @@ export default async function handler(req, res) {
   } catch (e) {
     if (res.writableEnded) return;
     console.error('admin posts:', e.message);
-    return send(res, e.status === 400 ? 400 : e.status === 409 ? 409 : 500, { error: e.status === 400 || e.status === 409 ? e.message : 'Could not complete the request.' });
+    if (e.status === 400 || e.status === 409) return send(res, e.status, { error: e.message });
+    return send(res, 500, { error: 'Could not complete the request.', ...errorInfo(e) });
   }
 }

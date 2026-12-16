@@ -82,7 +82,7 @@
     return fetch('/api/admin/' + path, Object.assign({ headers: H, credentials: 'same-origin' }, opts)).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
         if (r.status === 401) { show('login-view'); throw new Error('Please sign in.'); }
-        if (!r.ok) throw new Error(d.error || 'Something went wrong.');
+        if (!r.ok) { var extra = [d.detail, d.code && 'code ' + d.code, d.hint, d.upstreamStatus && 'HTTP ' + d.upstreamStatus].filter(Boolean).join(' | '); if (extra) console.error('Admin API error', path, d); throw new Error((d.error || 'Something went wrong.') + (extra ? ' [' + extra + ']' : '')); }
         return d;
       });
     });
@@ -185,8 +185,11 @@
     img.onload = function () {
       var max = 1600, k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
       c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      api('upload', { method: 'POST', body: JSON.stringify({ dataUrl: c.toDataURL('image/jpeg', 0.85) }) })
+      var ctx = c.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height); // JPEG has no transparency
+      ctx.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      var q = 0.85, data = c.toDataURL('image/jpeg', q);
+      while (data.length > 3.2 * 1024 * 1024 && q > 0.4) { q -= 0.15; data = c.toDataURL('image/jpeg', q); } // stay under the 3 MB server cap / Vercel 4.5 MB body limit
+      api('upload', { method: 'POST', body: JSON.stringify({ dataUrl: data }) })
         .then(function (d) { $('f-cover').value = d.url; msg(out, 'Image uploaded.'); refresh(); })
         .catch(function (x) { msg(out, x.message, true); });
     };

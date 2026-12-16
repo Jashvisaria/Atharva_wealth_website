@@ -25,6 +25,10 @@ globalThis.fetch = async (url, opts = {}) => {
     const m = /slug=eq\.([a-z0-9-]+)/.exec(u); if (m) rows = rows.filter(r => r.slug === m[1]);
     return Response.json(rows);
   }
+  if (u.includes('/storage/v1/object/') && !u.includes('/public/')) {
+    if (globalThis.__storageFail) return Response.json({ statusCode: '404', error: 'Bucket not found', message: 'Bucket not found sb_secret_LEAKME123' }, { status: 404 });
+    return Response.json({ Key: 'ok' });
+  }
   throw new Error('unexpected fetch ' + u);
 };
 const mkRes = () => { const r = { headers: {}, statusCode: 200, body: '', setHeader(k, v) { r.headers[k.toLowerCase()] = v; }, end(b) { r.body = b ?? ''; r.writableEnded = true; } }; return r; };
@@ -92,4 +96,24 @@ r = await call(post1, { method: 'DELETE', headers: auth, query: { id: created.id
 assert.equal(slugify('  Tax & Planning: 2026 — FAQ!! '), 'tax-and-planning-2026-faq');
 assert.ok(renderBody('![x](javascript:alert(1))').includes('<p>'), 'js: image URLs are not turned into <img>');
 assert.ok(!renderBody('[a](javascript:alert(1))').includes('<a '), 'js: links are not turned into anchors');
+// Supabase key styles: legacy JWT -> apikey + Bearer; new sb_secret_ -> apikey only
+const { default: upload } = await import('../api/admin/upload.js');
+const lastCall = () => calls[calls.length - 1];
+const png = 'data:image/png;base64,' + Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(32)]).toString('base64');
+process.env.SUPABASE_SERVICE_ROLE_KEY = 'eyJhbGciOi.legacy.jwt';
+r = await call(upload, { method: 'POST', headers: auth, body: { dataUrl: png } });
+assert.equal(r.statusCode, 200, r.body); assert.match(JSON.parse(r.body).url, /\/storage\/v1\/object\/public\/blog-images\/.+\.png$/);
+assert.equal(lastCall().opts.headers.Authorization, 'Bearer eyJhbGciOi.legacy.jwt'); assert.equal(lastCall().opts.headers.apikey, 'eyJhbGciOi.legacy.jwt');
+process.env.SUPABASE_SERVICE_ROLE_KEY = ' "sb_secret_abc123"\n';
+r = await call(upload, { method: 'POST', headers: auth, body: { dataUrl: png } });
+assert.equal(r.statusCode, 200, r.body);
+assert.equal(lastCall().opts.headers.apikey, 'sb_secret_abc123'); assert.equal(lastCall().opts.headers.Authorization, undefined, 'sb_secret keys must not be sent as Bearer');
+await call(posts, { method: 'GET', headers: auth }); assert.equal(lastCall().opts.headers.Authorization, undefined);
+// failure surfaces sanitized detail (and never the key)
+globalThis.__storageFail = true;
+r = await call(upload, { method: 'POST', headers: auth, body: { dataUrl: png } });
+assert.equal(r.statusCode, 500); const j = JSON.parse(r.body);
+assert.match(j.detail, /Bucket not found/); assert.match(j.detail, /404/); assert.equal(j.upstreamStatus, 404); assert.ok(!r.body.includes('LEAKME123'), 'keys must be redacted');
+// not signed in: no detail leaks
+assert.equal((await call(upload, { method: 'POST', body: { dataUrl: png } })).statusCode, 401);
 console.log('API smoke tests passed');
