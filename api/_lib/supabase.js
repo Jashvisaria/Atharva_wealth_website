@@ -42,23 +42,35 @@ export async function sb(path, { method = 'GET', body, prefer } = {}) {
   return data;
 }
 
+// Storage can be stricter than PostgREST about non-JWT keys. SUPABASE_STORAGE_KEY (optional) lets you point
+// Storage at a legacy service_role JWT while everything else keeps using an sb_secret_ key.
+// For sb_ keys we try `apikey` only first (as documented), then `apikey` + Bearer, and report both outcomes.
 export async function uploadPublicImage(filename, buffer, contentType) {
-  const { url, key } = cfg();
+  const { url, key: mainKey } = cfg();
+  const key = unquote(process.env.SUPABASE_STORAGE_KEY) || mainKey;
   const bucket = process.env.SUPABASE_STORAGE_BUCKET || 'blog-images';
-  const r = await fetch(`${url}/storage/v1/object/${bucket}/${filename}`, {
-    method: 'POST',
-    headers: { ...authHeaders(key), 'Content-Type': contentType, 'x-upsert': 'false' },
-    body: buffer,
-  });
-  if (!r.ok) {
+  const modes = key.startsWith('sb_')
+    ? [['apikey-only', { apikey: key }], ['apikey+bearer', { apikey: key, Authorization: `Bearer ${key}` }]]
+    : [['apikey+bearer', authHeaders(key)]];
+  const attempts = [];
+  let last = null;
+  for (const [mode, auth] of modes) {
+    const r = await fetch(`${url}/storage/v1/object/${bucket}/${filename}`, {
+      method: 'POST',
+      headers: { ...auth, 'Content-Type': contentType, 'x-upsert': 'false' },
+      body: buffer,
+    });
+    if (r.ok) return `${url}/storage/v1/object/public/${bucket}/${filename}`;
     const text = await r.text().catch(() => '');
     let data = null;
     try { data = JSON.parse(text); } catch { data = { message: text.slice(0, 200) }; }
-    const e = new Error(`Storage upload to bucket "${bucket}" failed (${r.status}): ${(data && (data.message || data.error)) || 'no detail'}`);
-    e.status = 502;
-    e.upstreamStatus = r.status;
-    e.detail = data;
-    throw e;
+    attempts.push(`${mode}: HTTP ${r.status} ${(data && (data.message || data.error)) || ''}`.trim());
+    last = { r, data };
+    if (![400, 401, 403].includes(r.status)) break; // only auth-shaped failures are worth retrying
   }
-  return `${url}/storage/v1/object/public/${bucket}/${filename}`;
+  const e = new Error(`Storage upload to bucket "${bucket}" failed. ${attempts.join(' ; ')}`);
+  e.status = 502;
+  e.upstreamStatus = last.r.status;
+  e.detail = last.data;
+  throw e;
 }

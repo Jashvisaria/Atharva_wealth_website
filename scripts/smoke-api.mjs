@@ -26,6 +26,8 @@ globalThis.fetch = async (url, opts = {}) => {
     return Response.json(rows);
   }
   if (u.includes('/storage/v1/object/') && !u.includes('/public/')) {
+    if (globalThis.__alwaysRls) return Response.json({ statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' }, { status: 400 });
+    if (globalThis.__bearerOnly) return opts.headers.Authorization ? Response.json({ Key: 'ok' }) : Response.json({ statusCode: '403', error: 'Unauthorized', message: 'new row violates row-level security policy' }, { status: 400 });
     if (globalThis.__storageFail) return Response.json({ statusCode: '404', error: 'Bucket not found', message: 'Bucket not found sb_secret_LEAKME123' }, { status: 404 });
     return Response.json({ Key: 'ok' });
   }
@@ -114,6 +116,20 @@ globalThis.__storageFail = true;
 r = await call(upload, { method: 'POST', headers: auth, body: { dataUrl: png } });
 assert.equal(r.statusCode, 500); const j = JSON.parse(r.body);
 assert.match(j.detail, /Bucket not found/); assert.match(j.detail, /404/); assert.equal(j.upstreamStatus, 404); assert.ok(!r.body.includes('LEAKME123'), 'keys must be redacted');
+globalThis.__storageFail = false;
+// RLS rejection with apikey-only -> automatic retry with Bearer succeeds
+globalThis.__bearerOnly = true;
+r = await call(upload, { method: 'POST', headers: auth, body: { dataUrl: png } });
+assert.equal(r.statusCode, 200, r.body);
+// if both modes fail, both are reported
+globalThis.__bearerOnly = false; globalThis.__alwaysRls = true;
+r = await call(upload, { method: 'POST', headers: auth, body: { dataUrl: png } });
+assert.match(JSON.parse(r.body).detail, /apikey-only: HTTP 400.*apikey\+bearer: HTTP 400.*row-level security/);
+globalThis.__alwaysRls = false;
+// optional dedicated storage key
+process.env.SUPABASE_STORAGE_KEY = 'eyJhbGciOi.storage.jwt';
+r = await call(upload, { method: 'POST', headers: auth, body: { dataUrl: png } });
+assert.equal(lastCall().opts.headers.Authorization, 'Bearer eyJhbGciOi.storage.jwt'); delete process.env.SUPABASE_STORAGE_KEY;
 // not signed in: no detail leaks
 assert.equal((await call(upload, { method: 'POST', body: { dataUrl: png } })).statusCode, 401);
 console.log('API smoke tests passed');
