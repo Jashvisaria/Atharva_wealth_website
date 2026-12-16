@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PAGES } from '../api/_lib/pages.js';
-import { seoBlock, footerHtml, documentShell } from '../api/_lib/layout.js';
+import { seoBlock, footerHtml, navHtml, navKeyFor, documentShell } from '../api/_lib/layout.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const srcDir = path.join(root, 'scripts', 'page-src');
@@ -33,7 +33,7 @@ for (const file of generated) {
   const p = meta(file);
   if (!p) throw new Error(`No PAGES entry for ${file}`);
   const [main, scripts = ''] = fs.readFileSync(path.join(srcDir, file), 'utf8').split('<!--SCRIPTS-->');
-  write(file, documentShell({ seo: seoFor(p), active: file === 'blog.html' ? 'blog' : '', main: main.trim(), scripts: scripts.trim() }) + '\n');
+  write(file, documentShell({ seo: seoFor(p), active: navKeyFor(p.path), main: main.trim(), scripts: scripts.trim() }) + '\n');
   console.log('generated', file);
 }
 
@@ -48,6 +48,9 @@ for (const p of PAGES.filter(p => !generated.includes(p.file))) {
     if (!/<title>[\s\S]*?<\/title>/.test(html)) throw new Error(`${p.file}: no <title>`);
     html = html.replace(/<title>[\s\S]*?<\/title>/, () => block);
   }
+  const navs = html.match(/<nav class="fixed[\s\S]*?<\/nav>/g) || [];
+  if (navs.length > 1) throw new Error(`${p.file}: expected at most 1 fixed nav, found ${navs.length}`);
+  if (navs.length === 1) html = html.replace(/<nav class="fixed[\s\S]*?<\/nav>/, () => navHtml(navKeyFor(p.path)));
   const footers = html.match(/<footer[\s\S]*?<\/footer>/g) || [];
   if (footers.length > 1) throw new Error(`${p.file}: expected at most 1 footer, found ${footers.length}`);
   if (footers.length === 1) html = html.replace(/<footer[\s\S]*?<\/footer>/, () => footerHtml());

@@ -36,7 +36,7 @@ async function toEmail(row) {
       service_id: s, template_id: t, user_id: u, accessToken: k || undefined,
       template_params: {
         from_name: row.name, whatsapp: row.whatsapp, portfolio: row.portfolio,
-        message: row.message, source: row.source, to_email: process.env.LEAD_NOTIFY_EMAIL || 'atharvawealth2011@gmail.com',
+        message: [row.message, row.investorProfile && `Investor profile: ${row.investorProfile}`, row.calculatorData && `Calculators: ${row.calculatorData}`].filter(Boolean).join(' | '), investor_profile: row.investorProfile, calculator_data: row.calculatorData, source: row.source, to_email: process.env.LEAD_NOTIFY_EMAIL || 'atharvawealth2011@gmail.com',
       },
     }),
   });
@@ -74,14 +74,16 @@ export default async function handler(req, res) {
   }
 
   const dna = clean(b.investorDna, 60);
-  const calc = summariseCalculators(b.calculators);
-  const message = [clean(b.message, 1500), dna && `Investor DNA: ${dna}${b.dnaScore ? ` (score ${clean(b.dnaScore, 4)})` : ''}`, calc].filter(Boolean).join(' || ');
+  // Sheet columns (in order): Timestamp | Full Name | WhatsApp (country code + number) | Portfolio Size | Message | Investor Profile | Calculator Data | Source
+  // Each has its own key so nothing is mixed into "message".
   const row = {
     timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
     name,
     whatsapp: `${countryCode} ${local}`,
     portfolio: clean(b.portfolio, 60) || 'Not Specified',
-    message,
+    message: clean(b.message, 1500),
+    investorProfile: dna ? `${dna}${b.dnaScore ? ` (score ${clean(b.dnaScore, 4)}/15)` : ''}` : '',
+    calculatorData: summariseCalculators(b.calculators),
     source: clean(b.source, 60) || 'Website',
   };
 

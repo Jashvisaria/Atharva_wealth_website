@@ -163,31 +163,43 @@ export function footerHtml() {
     </footer>`;
 }
 
-/* ---------- Nav (used by generated pages; existing static pages keep their own nav) ---------- */
+/* ---------- Nav (single template used on every page; see scripts/apply-site-chrome.mjs) ---------- */
+// Desktop menu shows from 1024px (lg). Below that the hamburger drawer is used, so items never wrap or clip.
+export const NAV_ITEMS = [
+  ['/#home', 'Home', 'home'], ['/services', 'Services', 'services'], ['/about', 'About Us', 'about'],
+  ['/insights', 'Insights', 'insights'], ['/blog', 'Blog', 'blog'], ['/tools', 'Tools', 'tools'], ['/contact', 'Contact', 'contact'],
+];
+export function navKeyFor(path) {
+  if (path === '/') return 'home';
+  if (path.startsWith('/services')) return 'services';
+  if (['/about', '/founder', '/meghna'].includes(path)) return 'about';
+  const k = path.slice(1);
+  return NAV_ITEMS.some(i => i[2] === k) ? k : '';
+}
 export function navHtml(active = '') {
-  const item = (href, label, key) =>
-    `<a href="${href}" class="${active === key ? 'text-gold-400' : 'text-gray-400 hover:text-gold-400 transition-colors'} text-sm font-medium tracking-wide">${label}</a>`;
-  const m = (href, label, key) =>
-    `<a href="${href}" class="${active === key ? 'text-gold-400' : 'text-gray-300 hover:text-gold-400'} py-2">${label}</a>`;
-  return `<nav class="fixed top-0 left-0 right-0 z-50" style="background: rgba(13, 13, 13, 0.9); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(197, 160, 89, 0.1);">
-        <div class="container mx-auto px-6 py-4">
-            <div class="flex items-center justify-between">
-                <a href="/" class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center flex-shrink-0"><span class="text-obsidian font-bold text-lg">A</span></div>
-                    <span class="text-xl font-bold tracking-wider text-white">ATHARVA <span class="text-gold-500">WEALTH</span></span>
+  const item = ([href, label, key]) =>
+    `<a href="${href}" class="whitespace-nowrap text-[13px] xl:text-sm font-medium tracking-wide transition-colors ${active === key ? 'text-gold-400' : 'text-gray-400 hover:text-gold-400'}">${label}</a>`;
+  const m = ([href, label, key]) =>
+    `<a href="${href}" class="py-2 ${active === key ? 'text-gold-400' : 'text-gray-300 hover:text-gold-400'}">${label}</a>`;
+  return `<nav class="fixed top-0 left-0 right-0 z-50" style="background: rgba(13, 13, 13, 0.92); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(197, 160, 89, 0.1);">
+        <div class="mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-8 py-3 lg:py-4">
+            <div class="flex items-center justify-between gap-4 lg:gap-6">
+                <a href="/" class="flex items-center gap-2.5 flex-shrink-0 whitespace-nowrap" aria-label="Atharva Wealth home">
+                    <div class="w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center flex-shrink-0"><span class="text-obsidian font-bold text-base lg:text-lg">A</span></div>
+                    <span class="text-base lg:text-lg xl:text-xl font-bold tracking-wider text-white">ATHARVA <span class="text-gold-500">WEALTH</span></span>
                 </a>
-                <div class="hidden md:flex items-center gap-8">
-                    ${item('/#home', 'Home', 'home')}${item('/services', 'Services', 'services')}${item('/about', 'About Us', 'about')}${item('/insights', 'Insights', 'insights')}${item('/tools', 'Tools', 'tools')}${item('/contact', 'Contact', 'contact')}
+                <div class="hidden lg:flex items-center justify-center gap-5 xl:gap-8 min-w-0">
+                    ${NAV_ITEMS.map(item).join('\n                    ')}
                 </div>
-                <div class="hidden md:flex items-center gap-4"><a href="/contact" class="btn btn-gold px-6 py-2 text-xs">Book Consultation</a></div>
-                <button class="md:hidden text-white p-2" aria-label="Menu" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                <div class="hidden lg:flex items-center flex-shrink-0"><a href="/contact" class="btn btn-gold whitespace-nowrap px-4 xl:px-6 py-2 text-[11px] xl:text-xs">Book Consultation</a></div>
+                <button class="lg:hidden text-white p-2 flex-shrink-0" aria-label="Open menu" aria-controls="mobile-menu" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16" /></svg>
                 </button>
             </div>
         </div>
-        <div id="mobile-menu" class="hidden md:hidden bg-obsidian border-t border-gold-500/10">
-            <div class="container mx-auto px-6 py-4 flex flex-col gap-4">
-                ${m('/#home', 'Home', 'home')}${m('/services', 'Services', 'services')}${m('/about', 'About Us', 'about')}${m('/insights', 'Insights', 'insights')}${m('/blog', 'Blog', 'blog')}${m('/tools', 'Tools', 'tools')}${m('/contact', 'Contact', 'contact')}
+        <div id="mobile-menu" class="hidden lg:hidden bg-obsidian border-t border-gold-500/10 max-h-[80vh] overflow-y-auto">
+            <div class="px-4 sm:px-6 py-4 flex flex-col gap-3">
+                ${NAV_ITEMS.map(m).join('\n                ')}
                 <a href="/contact" class="btn btn-gold w-full py-2 text-xs mt-2">Book Consultation</a>
             </div>
         </div>
