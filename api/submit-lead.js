@@ -14,7 +14,16 @@ function summariseCalculators(c) {
   return parts.join(' | ');
 }
 
-async function toSheet(row) {
+// Google Sheets treats a leading + = - @ as a formula (so "+91 90290 05170" becomes #ERROR!).
+// A single leading apostrophe makes Sheets store the value as text. Never double-prefix.
+const sheetSafe = v => {
+  const t = String(v ?? '');
+  return /^[=+\-@\t\r]/.test(t) ? `'${t}` : t;
+};
+
+async function toSheet(raw) {
+  const row = { ...raw };
+  for (const k of ['name', 'whatsapp', 'portfolio', 'message', 'investorProfile', 'calculatorData', 'source']) row[k] = sheetSafe(row[k]);
   const url = process.env.GOOGLE_APPS_SCRIPT_URL;
   if (!url) return { configured: false };
   const r = await fetch(url, {

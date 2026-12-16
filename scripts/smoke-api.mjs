@@ -53,8 +53,11 @@ r = await call(lead, { method: 'POST', body: { name: 'Asha Shah', whatsapp: '+91
 assert.equal(r.statusCode, 200, r.body);
 const sent = JSON.parse(calls.find(c => c.url.startsWith('https://script')).opts.body);
 assert.deepEqual(Object.keys(sent).sort(), ['calculatorData', 'formToken', 'investorProfile', 'message', 'name', 'portfolio', 'source', 'timestamp', 'whatsapp']);
-assert.equal(sent.formToken, 'server-side-token'); assert.equal(sent.name, 'Asha Shah'); assert.equal(sent.whatsapp, '+91 9029005170'); assert.equal(sent.portfolio, '₹10 - ₹25 Lakhs'); assert.equal(sent.source, 'Test');
+assert.equal(sent.formToken, 'server-side-token'); assert.equal(sent.name, 'Asha Shah'); assert.equal(sent.whatsapp, "'+91 9029005170"); assert.equal(sent.portfolio, '₹10 - ₹25 Lakhs'); assert.equal(sent.source, 'Test');
 assert.equal(sent.investorProfile, 'Balanced Investor (score 9/15)'); assert.match(sent.calculatorData, /^SIP: Rs 25000\/month/); assert.equal(sent.message, '');
+r = await call(lead, { method: 'POST', body: { name: '=HYPERLINK(\"x\")', whatsapp: '9029005170', message: '-2+3', source: 'Test2', submissionId: 'formula' } });
+{ const f = JSON.parse(calls.filter(c => c.url.startsWith('https://script')).pop().opts.body);
+  assert.equal(f.name, "'=HYPERLINK(\"x\")"); assert.equal(f.message, "'-2+3"); assert.equal(f.whatsapp, "'+91 9029005170"); assert.equal(f.portfolio, 'Not Specified'); assert.equal(f.source, 'Test2'); }
 r = await call(lead, { method: 'POST', body: { name: 'Asha Shah', whatsapp: '9029005170', submissionId: 'abc' } });
 assert.equal(JSON.parse(r.body).duplicate, true);
 r = await call(lead, { method: 'POST', body: { name: 'Bot', whatsapp: '9029005170', website: 'http://spam' } });

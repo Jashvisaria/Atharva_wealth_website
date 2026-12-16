@@ -34,7 +34,9 @@ function doPost(e) {
     // and so text such as "=SUM(...)" typed by a visitor cannot run as a formula.
     var target = sheet.getRange(sheet.getLastRow() + 1, 1, 1, row.length);
     target.setNumberFormat("@");
-    target.setValues([row.map(function (v) { return v == null ? "" : String(v); })]);
+    // The website prefixes values starting with + = - @ with an apostrophe (for scripts that append rows directly).
+    // These cells are plain text, so drop that single leading apostrophe or it would show up literally.
+    target.setValues([row.map(function (v) { return v == null ? "" : String(v).replace(/^'(?=[=+\-@\t\r])/, ""); })]);
 
     return json_({ status: "success" });
   } catch (error) {
