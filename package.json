@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint . --ext .ts,.tsx,.jsx,.js --fix --ignore-pattern node_modules",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "chrome": "node scripts/apply-site-chrome.mjs",
+    "test:api": "node scripts/smoke-api.mjs"
   },
   "dependencies": {
     "@tiptap/extension-blockquote": "^3.31.3",

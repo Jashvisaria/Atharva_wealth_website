@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /api/
+Disallow: /success
 
-Sitemap: https://atharvawealth.com/sitemap.xml
+Sitemap: https://www.atharvawealth.com/sitemap.xml

@@ -1,0 +1,99 @@
+<main class="pt-32 pb-20">
+    <section class="container mx-auto px-6 max-w-6xl">
+        <p class="text-gold-500 text-sm tracking-[0.3em] uppercase mb-3">Atharva Wealth Blog</p>
+        <h1 class="text-4xl md:text-6xl font-black text-white mb-4">Insights for <span class="text-gold-500">smarter investing</span></h1>
+        <p class="text-gray-400 max-w-2xl mb-10">Plain-language articles on mutual funds, tax, retirement and financial planning from our Mumbai team.</p>
+
+        <form id="blog-search" class="flex flex-col sm:flex-row gap-3 mb-6" role="search">
+            <label for="q" class="sr-only">Search articles</label>
+            <input id="q" type="search" maxlength="60" placeholder="Search articles..." class="form-input flex-1">
+            <button type="submit" class="btn btn-gold px-8 py-3 text-xs">Search</button>
+        </form>
+        <div id="chips" class="flex flex-wrap gap-2 mb-10" role="group" aria-label="Filter by category"></div>
+
+        <div id="grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" aria-live="polite"></div>
+        <p id="status" class="text-center text-gray-500 py-16 hidden"></p>
+        <div class="text-center mt-10"><button id="more" class="btn btn-ghost-gold px-8 py-3 text-xs hidden">Load more</button></div>
+
+        <aside class="mt-16 p-5 rounded-xl border border-gray-800 bg-black/40">
+            <p class="text-gray-500 text-xs leading-relaxed"><strong class="text-gray-400">Disclaimer:</strong> Articles are for general information and education only and are not investment, tax or legal advice. Mutual fund investments are subject to market risks, read all scheme related documents carefully. Past performance is not indicative of future returns. Atharva Wealth is an AMFI-registered mutual fund distributor (ARN-359582) and may receive commission from product providers.</p>
+        </aside>
+    </section>
+</main>
+<!--SCRIPTS-->
+<script>
+(function () {
+    var grid = document.getElementById('grid'), chips = document.getElementById('chips'), status = document.getElementById('status'),
+        more = document.getElementById('more'), qEl = document.getElementById('q');
+    var params = new URLSearchParams(location.search);
+    var state = { q: params.get('q') || '', category: params.get('category') || '', offset: 0, loading: false };
+    qEl.value = state.q;
+    var PAGE = 9;
+
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function safeUrl(u) { return /^(https:\/\/|\/)/.test(u || '') ? u : ''; }
+    function date(d) { return d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+
+    function card(p) {
+        var img = safeUrl(p.cover_image_url);
+        return '<a href="/blog/' + encodeURIComponent(p.slug) + '" class="glass-card rounded-2xl overflow-hidden flex flex-col">' +
+            (img ? '<img src="' + esc(img) + '" alt="' + esc(p.cover_image_alt || p.title) + '" loading="lazy" class="w-full object-cover" style="aspect-ratio:16/9">'
+                 : '<div class="w-full flex items-center justify-center text-gold-500/40 text-5xl font-serif" style="aspect-ratio:16/9;background:linear-gradient(135deg,#1a1a1a,#0D0D0D)">A</div>') +
+            '<div class="p-6 flex flex-col flex-1">' +
+            (p.category ? '<span class="text-gold-400 text-[11px] tracking-[0.25em] uppercase mb-2">' + esc(p.category) + '</span>' : '') +
+            '<h2 class="text-xl font-bold text-white mb-2 leading-snug">' + esc(p.title) + '</h2>' +
+            '<p class="text-gray-400 text-sm line-clamp-3 mb-4 flex-1">' + esc(p.summary || '') + '</p>' +
+            '<p class="text-gray-500 text-xs">' + esc(date(p.published_at)) + ' &middot; ' + (p.reading_minutes || 1) + ' min read</p></div></a>';
+    }
+
+    function renderChips(cats) {
+        var all = [''].concat(cats);
+        chips.innerHTML = all.map(function (c) {
+            var on = c === state.category;
+            return '<button type="button" data-c="' + esc(c) + '" aria-pressed="' + on + '" class="px-4 py-2 rounded-full text-xs border transition-colors ' +
+                (on ? 'bg-gold-500 text-obsidian border-gold-500 font-semibold' : 'border-gray-700 text-gray-300 hover:border-gold-500') + '">' + (c || 'All') + '</button>';
+        }).join('');
+    }
+
+    function sync() {
+        var u = new URL(location.href);
+        state.q ? u.searchParams.set('q', state.q) : u.searchParams.delete('q');
+        state.category ? u.searchParams.set('category', state.category) : u.searchParams.delete('category');
+        history.replaceState(null, '', u);
+    }
+
+    var cats = [];
+    function load(reset) {
+        if (state.loading) return;
+        state.loading = true;
+        if (reset) { state.offset = 0; grid.innerHTML = ''; }
+        status.classList.add('hidden'); more.classList.add('hidden');
+        var qs = new URLSearchParams({ limit: PAGE, offset: state.offset });
+        if (state.q) qs.set('q', state.q);
+        if (state.category) qs.set('category', state.category);
+        fetch('/api/blogs?' + qs).then(function (r) { return r.json(); }).then(function (d) {
+            if (d.categories && d.categories.length) { cats = d.categories; renderChips(cats); }
+            if (d.posts && d.posts.length) {
+                grid.insertAdjacentHTML('beforeend', d.posts.map(card).join(''));
+                state.offset += d.posts.length;
+            } else if (reset) {
+                status.textContent = d.error ? 'Articles are temporarily unavailable. Please check back soon.' : (state.q || state.category ? 'No articles match your search.' : 'New articles are coming soon.');
+                status.classList.remove('hidden');
+            }
+            if (d.hasMore) more.classList.remove('hidden');
+        }).catch(function () {
+            status.textContent = 'Could not load articles. Please try again.'; status.classList.remove('hidden');
+        }).finally(function () { state.loading = false; });
+    }
+
+    chips.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-c]'); if (!b) return;
+        state.category = b.getAttribute('data-c'); renderChips(cats); sync(); load(true);
+    });
+    document.getElementById('blog-search').addEventListener('submit', function (e) {
+        e.preventDefault(); state.q = qEl.value.trim(); sync(); load(true);
+    });
+    more.addEventListener('click', function () { load(false); });
+    load(true);
+})();
+</script>

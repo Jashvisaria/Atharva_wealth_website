@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="luxury">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-PPHM4RW8');</script>
+<!-- End Google Tag Manager -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { theme: { extend: {
+            colors: { obsidian: '#0D0D0D', gold: { 50: '#FBF8F3', 100: '#F5EFE3', 200: '#EBD9BE', 300: '#DFBF94', 400: '#D4A56B', 500: '#C5A059', 600: '#A88545', 700: '#8B6B38', 800: '#6F542D', 900: '#524024' } },
+            fontFamily: { serif: ['Playfair Display', 'serif'], sans: ['Montserrat', 'sans-serif'] }
+        } } }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Montserrat', sans-serif; background-color: #0D0D0D; color: #E5E5E5; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Playfair Display', serif; }
+        .grid-pattern { background-image: linear-gradient(rgba(197,160,89,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(197,160,89,0.02) 1px, transparent 1px); background-size: 30px 30px; }
+        .glass-card { background: linear-gradient(145deg, rgba(45,45,45,0.4) 0%, rgba(20,20,20,0.6) 100%); backdrop-filter: blur(20px); border: 1px solid rgba(197,160,89,0.15); transition: all 0.4s; }
+        .glass-card:hover { border-color: rgba(197,160,89,0.5); box-shadow: 0 0 40px rgba(197,160,89,0.15), 0 20px 60px rgba(0,0,0,0.4); }
+        .btn-gold { background: linear-gradient(135deg, #C5A059 0%, #D4A56B 50%, #C5A059 100%); border: none; color: #0D0D0D; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; transition: all 0.3s ease; border-radius: 0.5rem; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(197,160,89,0.4); }
+        .btn-ghost-gold { background: transparent; border: 1px solid rgba(197,160,89,0.5); color: #C5A059; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; transition: all 0.3s ease; border-radius: 0.5rem; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-ghost-gold:hover { background: rgba(197,160,89,0.1); border-color: #C5A059; color: #EBD9BE; }
+        .form-input { background: #1a1a1a; color: #E5E5E5; border: 1px solid rgba(197,160,89,0.3); border-radius: 0.5rem; padding: 0.75rem 1rem; width: 100%; }
+        .form-input:focus { outline: none; border-color: #C5A059; }
+        .prose-aw { color: #d1d5db; line-height: 1.85; font-size: 1.05rem; }
+        .prose-aw h2 { font-size: 1.75rem; color: #fff; font-weight: 700; margin: 2.2rem 0 0.9rem; }
+        .prose-aw h3 { font-size: 1.3rem; color: #EBD9BE; font-weight: 600; margin: 1.8rem 0 0.7rem; }
+        .prose-aw p { margin: 0 0 1.2rem; }
+        .prose-aw a { color: #D4A56B; text-decoration: underline; }
+        .prose-aw ul, .prose-aw ol { margin: 0 0 1.2rem 1.4rem; }
+        .prose-aw ul { list-style: disc; } .prose-aw ol { list-style: decimal; }
+        .prose-aw li { margin-bottom: 0.4rem; }
+        .prose-aw blockquote { border-left: 3px solid #C5A059; padding: 0.4rem 0 0.4rem 1.1rem; color: #EBD9BE; font-style: italic; margin: 0 0 1.2rem; }
+        .prose-aw figure img { width: 100%; border-radius: 0.75rem; margin: 0.5rem 0 1.4rem; }
+        .prose-aw strong { color: #fff; }
+        .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    </style>
+    <title>Staff Login | Atharva Wealth</title>
+    <meta name="description" content="Atharva Wealth staff area.">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="canonical" href="https://www.atharvawealth.com/admin">
+    <meta property="og:site_name" content="Atharva Wealth">
+    <meta property="og:locale" content="en_IN">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Staff Login | Atharva Wealth">
+    <meta property="og:description" content="Atharva Wealth staff area.">
+    <meta property="og:url" content="https://www.atharvawealth.com/admin">
+    <meta property="og:image" content="https://www.atharvawealth.com/og-image.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Staff Login | Atharva Wealth">
+    <meta name="twitter:description" content="Atharva Wealth staff area.">
+    <meta name="twitter:image" content="https://www.atharvawealth.com/og-image.jpg">
+    
+</head>
+<body class="bg-obsidian grid-pattern">
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PPHM4RW8"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+    <nav class="fixed top-0 left-0 right-0 z-50" style="background: rgba(13, 13, 13, 0.9); backdrop-filter: blur(20px); border-bottom: 1px solid rgba(197, 160, 89, 0.1);">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <a href="/" class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center flex-shrink-0"><span class="text-obsidian font-bold text-lg">A</span></div>
+                    <span class="text-xl font-bold tracking-wider text-white">ATHARVA <span class="text-gold-500">WEALTH</span></span>
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="/#home" class="text-gray-400 hover:text-gold-400 transition-colors text-sm font-medium tracking-wide">Home</a><a href="/services" class="text-gray-400 hover:text-gold-400 transition-colors text-sm font-medium tracking-wide">Services</a><a href="/about" class="text-gray-400 hover:text-gold-400 transition-colors text-sm font-medium tracking-wide">About Us</a><a href="/insights" class="text-gray-400 hover:text-gold-400 transition-colors text-sm font-medium tracking-wide">Insights</a><a href="/tools" class="text-gray-400 hover:text-gold-400 transition-colors text-sm font-medium tracking-wide">Tools</a><a href="/contact" class="text-gray-400 hover:text-gold-400 transition-colors text-sm font-medium tracking-wide">Contact</a>
+                </div>
+                <div class="hidden md:flex items-center gap-4"><a href="/contact" class="btn btn-gold px-6 py-2 text-xs">Book Consultation</a></div>
+                <button class="md:hidden text-white p-2" aria-label="Menu" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-obsidian border-t border-gold-500/10">
+            <div class="container mx-auto px-6 py-4 flex flex-col gap-4">
+                <a href="/#home" class="text-gray-300 hover:text-gold-400 py-2">Home</a><a href="/services" class="text-gray-300 hover:text-gold-400 py-2">Services</a><a href="/about" class="text-gray-300 hover:text-gold-400 py-2">About Us</a><a href="/insights" class="text-gray-300 hover:text-gold-400 py-2">Insights</a><a href="/blog" class="text-gray-300 hover:text-gold-400 py-2">Blog</a><a href="/tools" class="text-gray-300 hover:text-gold-400 py-2">Tools</a><a href="/contact" class="text-gray-300 hover:text-gold-400 py-2">Contact</a>
+                <a href="/contact" class="btn btn-gold w-full py-2 text-xs mt-2">Book Consultation</a>
+            </div>
+        </div>
+    </nav>
+    <main class="pt-28 pb-20 min-h-screen">
+  <!-- Login -->
+  <section id="login-view" class="container mx-auto px-6 max-w-md hidden">
+    <div class="glass-card rounded-2xl p-8">
+      <p class="text-gold-500 text-xs tracking-[0.3em] uppercase mb-2">Staff area</p>
+      <h1 class="text-3xl font-bold text-white mb-6">Staff Login</h1>
+      <form id="login-form" class="space-y-4" autocomplete="on">
+        <div><label for="u" class="block text-gray-400 text-sm mb-1">Username</label><input id="u" name="username" class="form-input" autocomplete="username" required></div>
+        <div><label for="p" class="block text-gray-400 text-sm mb-1">Password</label><input id="p" name="password" type="password" class="form-input" autocomplete="current-password" required></div>
+        <p id="login-error" class="text-red-400 text-sm hidden" role="alert"></p>
+        <button class="btn btn-gold w-full py-3 text-xs" type="submit">Sign in</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Posts list -->
+  <section id="list-view" class="container mx-auto px-6 max-w-5xl hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <h1 class="text-3xl font-bold text-white">Blog posts</h1>
+      <div class="flex gap-3"><button id="new-btn" class="btn btn-gold px-6 py-2 text-xs">New post</button><button id="logout-btn" class="btn btn-ghost-gold px-6 py-2 text-xs">Sign out</button></div>
+    </div>
+    <p id="list-msg" class="text-sm text-gray-400 mb-3 hidden" role="status"></p>
+    <div id="posts" class="space-y-3"></div>
+  </section>
+
+  <!-- Editor -->
+  <section id="edit-view" class="container mx-auto px-6 max-w-3xl hidden">
+    <div class="flex items-center justify-between mb-6"><h1 id="edit-title" class="text-3xl font-bold text-white">New post</h1><button id="back-btn" class="text-gold-400 text-sm underline">&larr; All posts</button></div>
+    <form id="post-form" class="glass-card rounded-2xl p-6 space-y-5">
+      <div><label class="block text-gray-400 text-sm mb-1" for="f-title">Title *</label><input id="f-title" class="form-input" maxlength="160" required></div>
+      <div><label class="block text-gray-400 text-sm mb-1" for="f-slug">URL slug <span class="text-gray-600">(auto-generated from the title; edit if needed)</span></label>
+        <input id="f-slug" class="form-input font-mono text-sm" maxlength="80"><p class="text-gray-600 text-xs mt-1">Preview: www.atharvawealth.com/blog/<span id="slug-preview"></span></p></div>
+      <div class="grid sm:grid-cols-2 gap-5">
+        <div><label class="block text-gray-400 text-sm mb-1" for="f-category">Category</label>
+          <input id="f-category" class="form-input" list="cats" maxlength="60" placeholder="e.g. Mutual Funds"><datalist id="cats"></datalist></div>
+        <div><label class="block text-gray-400 text-sm mb-1" for="f-author">Author</label><input id="f-author" class="form-input" maxlength="80" value="Atharva Wealth"></div>
+      </div>
+      <div><label class="block text-gray-400 text-sm mb-1" for="f-summary">Summary / meta description <span class="text-gray-600">(shown on cards and in Google; aim for 120-160 characters)</span></label>
+        <textarea id="f-summary" class="form-input" rows="3" maxlength="400"></textarea><p class="text-gray-600 text-xs mt-1"><span id="sum-count">0</span> characters</p></div>
+      <div><label class="block text-gray-400 text-sm mb-1" for="f-metatitle">SEO title override <span class="text-gray-600">(optional, max 70)</span></label><input id="f-metatitle" class="form-input" maxlength="70"></div>
+      <div>
+        <label class="block text-gray-400 text-sm mb-1" for="f-cover">Cover image</label>
+        <div class="flex flex-col sm:flex-row gap-3"><input id="f-cover" class="form-input flex-1" placeholder="https://... or upload" maxlength="600">
+          <label class="btn btn-ghost-gold px-5 py-3 text-xs cursor-pointer">Upload<input id="f-file" type="file" accept="image/jpeg,image/png,image/webp" class="hidden"></label></div>
+        <input id="f-alt" class="form-input mt-3" placeholder="Image description (alt text)" maxlength="200">
+        <img id="cover-preview" class="mt-3 rounded-lg max-h-48 hidden" alt="">
+      </div>
+      <div>
+        <label class="block text-gray-400 text-sm mb-1" for="f-body">Body *</label>
+        <div class="flex flex-wrap gap-2 mb-2" id="toolbar">
+          <button type="button" data-ins="## " class="px-3 py-1 text-xs border border-gray-700 rounded text-gray-300 hover:border-gold-500">Heading</button>
+          <button type="button" data-ins="### " class="px-3 py-1 text-xs border border-gray-700 rounded text-gray-300 hover:border-gold-500">Subheading</button>
+          <button type="button" data-wrap="**" class="px-3 py-1 text-xs border border-gray-700 rounded text-gray-300 hover:border-gold-500 font-bold">Bold</button>
+          <button type="button" data-wrap="*" class="px-3 py-1 text-xs border border-gray-700 rounded text-gray-300 hover:border-gold-500 italic">Italic</button>
+          <button type="button" data-ins="- " class="px-3 py-1 text-xs border border-gray-700 rounded text-gray-300 hover:border-gold-500">Bullet</button>
+          <button type="button" data-ins="> " class="px-3 py-1 text-xs border border-gray-700 rounded text-gray-300 hover:border-gold-500">Quote</button>
+          <button type="button" id="link-btn" class="px-3 py-1 text-xs border border-gray-700 rounded text-gray-300 hover:border-gold-500">Link</button>
+        </div>
+        <textarea id="f-body" class="form-input font-mono text-sm" rows="18" required></textarea>
+        <p class="text-gray-600 text-xs mt-1">Separate paragraphs with a blank line. <code>## Heading</code>, <code>- bullet</code>, <code>**bold**</code>, <code>[text](https://link)</code>. <span id="read-time"></span> A compliance disclaimer is added automatically under every article.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-5 items-end">
+        <div><label class="block text-gray-400 text-sm mb-1" for="f-status">Status</label>
+          <select id="f-status" class="form-input"><option value="draft">Draft (not public)</option><option value="published">Published</option></select></div>
+        <a id="preview-link" target="_blank" rel="noopener" class="text-gold-400 text-sm underline hidden">Preview draft in new tab</a>
+      </div>
+      <p id="form-msg" class="text-sm hidden" role="alert"></p>
+      <div class="flex flex-wrap gap-3"><button type="submit" class="btn btn-gold px-8 py-3 text-xs" id="save-btn">Save</button><button type="button" id="delete-btn" class="px-6 py-3 text-xs rounded-lg border border-red-500/60 text-red-400 hover:bg-red-500/10 hidden">Delete post</button></div>
+    </form>
+  </section>
+</main>
+    <footer id="site-footer" class="py-12" style="background: #000000 !important; position: relative; z-index: 50;">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <a href="/" class="flex items-center gap-3 mb-4">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center"><span class="text-obsidian font-bold text-sm">A</span></div>
+                        <span class="text-lg font-bold tracking-wider text-white">ATHARVA <span class="text-gold-500">WEALTH</span></span>
+                    </a>
+                    <p class="text-gray-500 text-sm leading-relaxed">AMFI-Registered Mutual Fund Distributor (ARN-359582). We provide access to third-party investment products.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wide">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="/" class="text-gray-500 hover:text-gold-400 text-sm transition-colors">Home</a></li>
+                        <li><a href="/services" class="text-gray-500 hover:text-gold-400 text-sm transition-colors">Services</a></li>
+                        <li><a href="/about" class="text-gray-500 hover:text-gold-400 text-sm transition-colors">About Us</a></li>
+                        <li><a href="/insights" class="text-gray-500 hover:text-gold-400 text-sm transition-colors">Insights</a></li>
+                        <li><a href="/blog" class="text-gray-500 hover:text-gold-400 text-sm transition-colors">Blog</a></li>
+                        <li><a href="/tools" class="text-gray-500 hover:text-gold-400 text-sm transition-colors">Financial Tools</a></li>
+                        <li><a href="/contact" class="text-gray-500 hover:text-gold-400 text-sm transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wide">Our Services</h4>
+                    <ul class="space-y-2">
+                        <li><a href="/services/mutual-funds" class="text-gray-500 hover:text-gold-400 text-sm transition-colors">Mutual Funds</a></li>
+                        <li><a href="/services/goal-planning" class="text-gray-500 hover:text-gold-400 text-sm transition-colors">Goal-Based Planning</a></li>
+                        <li><a href="/services/pms" class="text-gray-500 hover:text-gold-400 text-sm transition-colors">Portfolio Management (PMS)</a></li>
+                        <li><a href="/services/aif" class="text-gray-500 hover:text-gold-400 text-sm transition-colors">Alternative Investment Funds</a></li>
+                        <li><a href="/services/dsc" class="text-gray-500 hover:text-gold-400 text-sm transition-colors">Digital Signature (DSC)</a></li>
+                        <li><a href="/services" class="text-gray-500 hover:text-gold-400 text-sm transition-colors">All Services</a></li>
+                        <li><a href="/founder" class="text-gray-500 hover:text-gold-400 text-sm transition-colors">Our Founder</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4 text-sm uppercase tracking-wide">Contact &amp; Grievances</h4>
+                    <address class="not-italic text-gray-500 text-sm leading-relaxed space-y-2">
+                        <p>The Gateway, Commercial Building, 11th Floor, Office No. 1104, Mulund Goregaon Link Road, Mulund West, Mumbai 400080, Maharashtra</p>
+                        <p><a href="tel:+919029005170" class="hover:text-gold-400">+91 90290 05170</a></p>
+                        <p><a href="mailto:atharvawealth2011@gmail.com" class="hover:text-gold-400">atharvawealth2011@gmail.com</a></p>
+                    </address>
+                    <p class="text-gray-600 text-xs leading-relaxed mt-3">Grievances: write to the email above. If unresolved, you may approach <a href="https://www.amfiindia.com" target="_blank" rel="noopener" class="underline hover:text-gold-400">AMFI</a> or lodge a complaint on <a href="https://scores.sebi.gov.in" target="_blank" rel="noopener" class="underline hover:text-gold-400">SEBI SCORES</a>.</p>
+                </div>
+            </div>
+            <div class="border-t border-gray-900 pt-6 space-y-3">
+                <p class="text-gray-500 text-xs leading-relaxed"><strong class="text-gray-400">Mutual fund investments are subject to market risks, read all scheme related documents carefully.</strong> Past performance is not indicative of future returns. Illustrations, calculators and case studies on this website are for general information only and are not guarantees, quotes or investment advice.</p>
+                <p class="text-gray-600 text-xs leading-relaxed">Atharva Wealth is an AMFI-registered mutual fund distributor (ARN-359582) and distributes third-party products, for which it may receive commission from product providers. PMS, AIF, bonds, NCDs, insurance and other products are offered by their respective issuers or providers, carry their own risks and eligibility conditions, and may be illiquid; read the offer documents before investing. Registration with AMFI does not guarantee performance of any product or the returns of any scheme.</p>
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pt-2">
+                    <p class="text-gray-600 text-sm">&copy; 2026 Atharva Wealth. All rights reserved. AMFI-Registered Mutual Fund Distributor (ARN-359582).</p>
+                    <nav aria-label="Legal" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+                        <a href="/privacy" class="text-gray-500 hover:text-gold-400">Privacy Policy</a>
+                        <a href="/terms" class="text-gray-500 hover:text-gold-400">Terms &amp; Conditions</a>
+                        <a href="/admin" rel="nofollow" class="text-gray-700 hover:text-gold-400">Staff Login</a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var H = { 'Content-Type': 'application/json', 'X-Requested-With': 'aw-admin' };
+  var current = null; // post being edited
+  var slugTouched = false;
+
+  function show(v) { ['login-view', 'list-view', 'edit-view'].forEach(function (id) { $(id).classList.toggle('hidden', id !== v); }); window.scrollTo(0, 0); }
+  function api(path, opts) {
+    return fetch('/api/admin/' + path, Object.assign({ headers: H, credentials: 'same-origin' }, opts)).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.status === 401) { show('login-view'); throw new Error('Please sign in.'); }
+        if (!r.ok) throw new Error(d.error || 'Something went wrong.');
+        return d;
+      });
+    });
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function slugify(t) { return String(t).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, ''); }
+  function msg(el, text, bad) { el.textContent = text; el.className = 'text-sm ' + (bad ? 'text-red-400' : 'text-green-400'); el.classList.toggle('hidden', !text); }
+
+  /* ---- session ---- */
+  fetch('/api/admin/session', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+    if (d.authenticated) loadList(); else show('login-view');
+  }).catch(function () { show('login-view'); });
+
+  $('login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('login-error'); err.classList.add('hidden');
+    fetch('/api/admin/login', { method: 'POST', headers: H, credentials: 'same-origin', body: JSON.stringify({ username: $('u').value, password: $('p').value }) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Login failed.'); }); })
+      .then(function () { $('p').value = ''; loadList(); })
+      .catch(function (x) { err.textContent = x.message; err.classList.remove('hidden'); });
+  });
+  $('logout-btn').addEventListener('click', function () { api('logout', { method: 'POST' }).catch(function () {}).then(function () { show('login-view'); }); });
+
+  /* ---- list ---- */
+  var allCats = {};
+  function loadList() {
+    show('list-view');
+    api('posts').then(function (d) {
+      var box = $('posts'); allCats = {};
+      if (!d.posts.length) { box.innerHTML = '<p class="text-gray-500 py-10 text-center">No posts yet. Create your first one.</p>'; return; }
+      box.innerHTML = d.posts.map(function (p) {
+        if (p.category) allCats[p.category] = 1;
+        var pub = p.status === 'published';
+        return '<div class="glass-card rounded-xl p-4 flex flex-wrap items-center gap-3 justify-between" data-id="' + esc(p.id) + '">' +
+          '<div class="min-w-0 flex-1"><p class="text-white font-semibold truncate">' + esc(p.title) + '</p>' +
+          '<p class="text-xs text-gray-500">/blog/' + esc(p.slug) + ' &middot; ' + esc(p.category || 'Uncategorised') + ' &middot; updated ' + new Date(p.updated_at).toLocaleDateString('en-IN') + '</p></div>' +
+          '<span class="text-xs px-3 py-1 rounded-full ' + (pub ? 'bg-green-500/15 text-green-400' : 'bg-yellow-500/15 text-yellow-300') + '">' + (pub ? 'Published' : 'Draft') + '</span>' +
+          '<div class="flex gap-2 text-xs"><button data-a="edit" class="px-3 py-1.5 rounded border border-gray-700 text-gray-200 hover:border-gold-500">Edit</button>' +
+          '<button data-a="toggle" data-s="' + (pub ? 'draft' : 'published') + '" class="px-3 py-1.5 rounded border border-gray-700 text-gray-200 hover:border-gold-500">' + (pub ? 'Unpublish' : 'Publish') + '</button>' +
+          (pub ? '<a href="/blog/' + encodeURIComponent(p.slug) + '" target="_blank" rel="noopener" class="px-3 py-1.5 rounded border border-gray-700 text-gray-200 hover:border-gold-500">View</a>' : '') + '</div></div>';
+      }).join('');
+      $('cats').innerHTML = Object.keys(allCats).map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') +
+        ['Mutual Funds', 'Market Insights', 'Tax & Planning', 'Retirement', 'Alternative Investments', 'Insurance', 'Company News'].map(function (c) { return '<option value="' + esc(c) + '">'; }).join('');
+    }).catch(function (x) { msg($('list-msg'), x.message, true); });
+  }
+  $('posts').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-a]'); if (!b) return;
+    var id = b.closest('[data-id]').getAttribute('data-id');
+    if (b.getAttribute('data-a') === 'edit') return openEditor(id);
+    b.disabled = true;
+    api('posts/' + id, { method: 'PATCH', body: JSON.stringify({ status: b.getAttribute('data-s') }) }).then(loadList).catch(function (x) { b.disabled = false; msg($('list-msg'), x.message, true); });
+  });
+  $('new-btn').addEventListener('click', function () { openEditor(null); });
+
+  /* ---- editor ---- */
+  function fill(p) {
+    current = p;
+    $('edit-title').textContent = p ? 'Edit post' : 'New post';
+    $('f-title').value = p ? p.title : ''; $('f-slug').value = p ? p.slug : ''; $('f-category').value = p ? (p.category || '') : '';
+    $('f-author').value = p ? p.author : 'Atharva Wealth'; $('f-summary').value = p ? (p.summary || '') : ''; $('f-metatitle').value = p ? (p.meta_title || '') : '';
+    $('f-cover').value = p ? (p.cover_image_url || '') : ''; $('f-alt').value = p ? (p.cover_image_alt || '') : '';
+    $('f-body').value = p ? p.body : ''; $('f-status').value = p ? p.status : 'draft';
+    slugTouched = Boolean(p); $('delete-btn').classList.toggle('hidden', !p);
+    var pl = $('preview-link'); pl.classList.toggle('hidden', !p); if (p) pl.href = '/blog/' + encodeURIComponent(p.slug) + '?preview=1';
+    msg($('form-msg'), ''); refresh();
+  }
+  function openEditor(id) {
+    show('edit-view');
+    if (!id) return fill(null);
+    api('posts/' + id).then(function (d) { fill(d.post); }).catch(function (x) { msg($('form-msg'), x.message, true); });
+  }
+  function refresh() {
+    $('slug-preview').textContent = $('f-slug').value || slugify($('f-title').value) || '...';
+    $('sum-count').textContent = $('f-summary').value.length;
+    var words = $('f-body').value.trim().split(/\s+/).filter(Boolean).length;
+    $('read-time').textContent = words ? '(' + words + ' words, ~' + Math.max(1, Math.ceil(words / 200)) + ' min read)' : '';
+    var c = $('f-cover').value.trim(), im = $('cover-preview');
+    if (/^(https:\/\/|\/)/.test(c)) { im.src = c; im.classList.remove('hidden'); } else { im.classList.add('hidden'); }
+  }
+  $('f-title').addEventListener('input', function () { if (!slugTouched) $('f-slug').value = slugify($('f-title').value); refresh(); });
+  $('f-slug').addEventListener('input', function () { slugTouched = true; refresh(); });
+  ['f-summary', 'f-body', 'f-cover'].forEach(function (id) { $(id).addEventListener('input', refresh); });
+  $('back-btn').addEventListener('click', loadList);
+
+  $('toolbar').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var t = $('f-body'), s = t.selectionStart, en = t.selectionEnd, v = t.value, sel = v.slice(s, en);
+    if (b.id === 'link-btn') {
+      var url = prompt('Link address (https://...)'); if (!url || !/^(https?:\/\/|\/)/.test(url)) return;
+      t.setRangeText('[' + (sel || 'link text') + '](' + url + ')', s, en, 'end');
+    } else if (b.dataset.wrap) { t.setRangeText(b.dataset.wrap + (sel || 'text') + b.dataset.wrap, s, en, 'end'); }
+    else if (b.dataset.ins) { t.setRangeText(b.dataset.ins + sel, s, en, 'end'); }
+    t.focus(); refresh();
+  });
+
+  $('f-file').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    var out = $('form-msg'); msg(out, 'Uploading image...');
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function () {
+      var max = 1600, k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      api('upload', { method: 'POST', body: JSON.stringify({ dataUrl: c.toDataURL('image/jpeg', 0.85) }) })
+        .then(function (d) { $('f-cover').value = d.url; msg(out, 'Image uploaded.'); refresh(); })
+        .catch(function (x) { msg(out, x.message, true); });
+    };
+    img.onerror = function () { msg(out, 'That file could not be read as an image.', true); };
+    img.src = url; this.value = '';
+  });
+
+  $('post-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var payload = {
+      title: $('f-title').value, slug: $('f-slug').value, category: $('f-category').value, author: $('f-author').value,
+      summary: $('f-summary').value, meta_title: $('f-metatitle').value, meta_description: $('f-summary').value,
+      cover_image_url: $('f-cover').value, cover_image_alt: $('f-alt').value, body: $('f-body').value, status: $('f-status').value
+    };
+    var btn = $('save-btn'); btn.disabled = true;
+    api(current ? 'posts/' + current.id : 'posts', { method: current ? 'PUT' : 'POST', body: JSON.stringify(payload) })
+      .then(function (d) { fill(d.post); msg($('form-msg'), 'Saved.'); })
+      .catch(function (x) { msg($('form-msg'), x.message, true); })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  $('delete-btn').addEventListener('click', function () {
+    if (!current || !confirm('Delete "' + current.title + '" permanently? This cannot be undone.')) return;
+    api('posts/' + current.id, { method: 'DELETE' }).then(loadList).catch(function (x) { msg($('form-msg'), x.message, true); });
+  });
+})();
+</script>
+</body>
+</html>

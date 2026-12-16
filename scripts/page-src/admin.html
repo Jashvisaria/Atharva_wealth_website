@@ -1,0 +1,216 @@
+<main class="pt-28 pb-20 min-h-screen">
+  <!-- Login -->
+  <section id="login-view" class="container mx-auto px-6 max-w-md hidden">
+    <div class="glass-card rounded-2xl p-8">
+      <p class="text-gold-500 text-xs tracking-[0.3em] uppercase mb-2">Staff area</p>
+      <h1 class="text-3xl font-bold text-white mb-6">Staff Login</h1>
+      <form id="login-form" class="space-y-4" autocomplete="on">
+        <div><label for="u" class="block text-gray-400 text-sm mb-1">Username</label><input id="u" name="username" class="form-input" autocomplete="username" required></div>
+        <div><label for="p" class="block text-gray-400 text-sm mb-1">Password</label><input id="p" name="password" type="password" class="form-input" autocomplete="current-password" required></div>
+        <p id="login-error" class="text-red-400 text-sm hidden" role="alert"></p>
+        <button class="btn btn-gold w-full py-3 text-xs" type="submit">Sign in</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Posts list -->
+  <section id="list-view" class="container mx-auto px-6 max-w-5xl hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <h1 class="text-3xl font-bold text-white">Blog posts</h1>
+      <div class="flex gap-3"><button id="new-btn" class="btn btn-gold px-6 py-2 text-xs">New post</button><button id="logout-btn" class="btn btn-ghost-gold px-6 py-2 text-xs">Sign out</button></div>
+    </div>
+    <p id="list-msg" class="text-sm text-gray-400 mb-3 hidden" role="status"></p>
+    <div id="posts" class="space-y-3"></div>
+  </section>
+
+  <!-- Editor -->
+  <section id="edit-view" class="container mx-auto px-6 max-w-3xl hidden">
+    <div class="flex items-center justify-between mb-6"><h1 id="edit-title" class="text-3xl font-bold text-white">New post</h1><button id="back-btn" class="text-gold-400 text-sm underline">&larr; All posts</button></div>
+    <form id="post-form" class="glass-card rounded-2xl p-6 space-y-5">
+      <div><label class="block text-gray-400 text-sm mb-1" for="f-title">Title *</label><input id="f-title" class="form-input" maxlength="160" required></div>
+      <div><label class="block text-gray-400 text-sm mb-1" for="f-slug">URL slug <span class="text-gray-600">(auto-generated from the title; edit if needed)</span></label>
+        <input id="f-slug" class="form-input font-mono text-sm" maxlength="80"><p class="text-gray-600 text-xs mt-1">Preview: www.atharvawealth.com/blog/<span id="slug-preview"></span></p></div>
+      <div class="grid sm:grid-cols-2 gap-5">
+        <div><label class="block text-gray-400 text-sm mb-1" for="f-category">Category</label>
+          <input id="f-category" class="form-input" list="cats" maxlength="60" placeholder="e.g. Mutual Funds"><datalist id="cats"></datalist></div>
+        <div><label class="block text-gray-400 text-sm mb-1" for="f-author">Author</label><input id="f-author" class="form-input" maxlength="80" value="Atharva Wealth"></div>
+      </div>
+      <div><label class="block text-gray-400 text-sm mb-1" for="f-summary">Summary / meta description <span class="text-gray-600">(shown on cards and in Google; aim for 120-160 characters)</span></label>
+        <textarea id="f-summary" class="form-input" rows="3" maxlength="400"></textarea><p class="text-gray-600 text-xs mt-1"><span id="sum-count">0</span> characters</p></div>
+      <div><label class="block text-gray-400 text-sm mb-1" for="f-metatitle">SEO title override <span class="text-gray-600">(optional, max 70)</span></label><input id="f-metatitle" class="form-input" maxlength="70"></div>
+      <div>
+        <label class="block text-gray-400 text-sm mb-1" for="f-cover">Cover image</label>
+        <div class="flex flex-col sm:flex-row gap-3"><input id="f-cover" class="form-input flex-1" placeholder="https://... or upload" maxlength="600">
+          <label class="btn btn-ghost-gold px-5 py-3 text-xs cursor-pointer">Upload<input id="f-file" type="file" accept="image/jpeg,image/png,image/webp" class="hidden"></label></div>
+        <input id="f-alt" class="form-input mt-3" placeholder="Image description (alt text)" maxlength="200">
+        <img id="cover-preview" class="mt-3 rounded-lg max-h-48 hidden" alt="">
+      </div>
+      <div>
+        <label class="block text-gray-400 text-sm mb-1" for="f-body">Body *</label>
+        <div class="flex flex-wrap gap-2 mb-2" id="toolbar">
+          <button type="button" data-ins="## " class="px-3 py-1 text-xs border border-gray-700 rounded text-gray-300 hover:border-gold-500">Heading</button>
+          <button type="button" data-ins="### " class="px-3 py-1 text-xs border border-gray-700 rounded text-gray-300 hover:border-gold-500">Subheading</button>
+          <button type="button" data-wrap="**" class="px-3 py-1 text-xs border border-gray-700 rounded text-gray-300 hover:border-gold-500 font-bold">Bold</button>
+          <button type="button" data-wrap="*" class="px-3 py-1 text-xs border border-gray-700 rounded text-gray-300 hover:border-gold-500 italic">Italic</button>
+          <button type="button" data-ins="- " class="px-3 py-1 text-xs border border-gray-700 rounded text-gray-300 hover:border-gold-500">Bullet</button>
+          <button type="button" data-ins="> " class="px-3 py-1 text-xs border border-gray-700 rounded text-gray-300 hover:border-gold-500">Quote</button>
+          <button type="button" id="link-btn" class="px-3 py-1 text-xs border border-gray-700 rounded text-gray-300 hover:border-gold-500">Link</button>
+        </div>
+        <textarea id="f-body" class="form-input font-mono text-sm" rows="18" required></textarea>
+        <p class="text-gray-600 text-xs mt-1">Separate paragraphs with a blank line. <code>## Heading</code>, <code>- bullet</code>, <code>**bold**</code>, <code>[text](https://link)</code>. <span id="read-time"></span> A compliance disclaimer is added automatically under every article.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-5 items-end">
+        <div><label class="block text-gray-400 text-sm mb-1" for="f-status">Status</label>
+          <select id="f-status" class="form-input"><option value="draft">Draft (not public)</option><option value="published">Published</option></select></div>
+        <a id="preview-link" target="_blank" rel="noopener" class="text-gold-400 text-sm underline hidden">Preview draft in new tab</a>
+      </div>
+      <p id="form-msg" class="text-sm hidden" role="alert"></p>
+      <div class="flex flex-wrap gap-3"><button type="submit" class="btn btn-gold px-8 py-3 text-xs" id="save-btn">Save</button><button type="button" id="delete-btn" class="px-6 py-3 text-xs rounded-lg border border-red-500/60 text-red-400 hover:bg-red-500/10 hidden">Delete post</button></div>
+    </form>
+  </section>
+</main>
+<!--SCRIPTS-->
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var H = { 'Content-Type': 'application/json', 'X-Requested-With': 'aw-admin' };
+  var current = null; // post being edited
+  var slugTouched = false;
+
+  function show(v) { ['login-view', 'list-view', 'edit-view'].forEach(function (id) { $(id).classList.toggle('hidden', id !== v); }); window.scrollTo(0, 0); }
+  function api(path, opts) {
+    return fetch('/api/admin/' + path, Object.assign({ headers: H, credentials: 'same-origin' }, opts)).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.status === 401) { show('login-view'); throw new Error('Please sign in.'); }
+        if (!r.ok) throw new Error(d.error || 'Something went wrong.');
+        return d;
+      });
+    });
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function slugify(t) { return String(t).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, ''); }
+  function msg(el, text, bad) { el.textContent = text; el.className = 'text-sm ' + (bad ? 'text-red-400' : 'text-green-400'); el.classList.toggle('hidden', !text); }
+
+  /* ---- session ---- */
+  fetch('/api/admin/session', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+    if (d.authenticated) loadList(); else show('login-view');
+  }).catch(function () { show('login-view'); });
+
+  $('login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('login-error'); err.classList.add('hidden');
+    fetch('/api/admin/login', { method: 'POST', headers: H, credentials: 'same-origin', body: JSON.stringify({ username: $('u').value, password: $('p').value }) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Login failed.'); }); })
+      .then(function () { $('p').value = ''; loadList(); })
+      .catch(function (x) { err.textContent = x.message; err.classList.remove('hidden'); });
+  });
+  $('logout-btn').addEventListener('click', function () { api('logout', { method: 'POST' }).catch(function () {}).then(function () { show('login-view'); }); });
+
+  /* ---- list ---- */
+  var allCats = {};
+  function loadList() {
+    show('list-view');
+    api('posts').then(function (d) {
+      var box = $('posts'); allCats = {};
+      if (!d.posts.length) { box.innerHTML = '<p class="text-gray-500 py-10 text-center">No posts yet. Create your first one.</p>'; return; }
+      box.innerHTML = d.posts.map(function (p) {
+        if (p.category) allCats[p.category] = 1;
+        var pub = p.status === 'published';
+        return '<div class="glass-card rounded-xl p-4 flex flex-wrap items-center gap-3 justify-between" data-id="' + esc(p.id) + '">' +
+          '<div class="min-w-0 flex-1"><p class="text-white font-semibold truncate">' + esc(p.title) + '</p>' +
+          '<p class="text-xs text-gray-500">/blog/' + esc(p.slug) + ' &middot; ' + esc(p.category || 'Uncategorised') + ' &middot; updated ' + new Date(p.updated_at).toLocaleDateString('en-IN') + '</p></div>' +
+          '<span class="text-xs px-3 py-1 rounded-full ' + (pub ? 'bg-green-500/15 text-green-400' : 'bg-yellow-500/15 text-yellow-300') + '">' + (pub ? 'Published' : 'Draft') + '</span>' +
+          '<div class="flex gap-2 text-xs"><button data-a="edit" class="px-3 py-1.5 rounded border border-gray-700 text-gray-200 hover:border-gold-500">Edit</button>' +
+          '<button data-a="toggle" data-s="' + (pub ? 'draft' : 'published') + '" class="px-3 py-1.5 rounded border border-gray-700 text-gray-200 hover:border-gold-500">' + (pub ? 'Unpublish' : 'Publish') + '</button>' +
+          (pub ? '<a href="/blog/' + encodeURIComponent(p.slug) + '" target="_blank" rel="noopener" class="px-3 py-1.5 rounded border border-gray-700 text-gray-200 hover:border-gold-500">View</a>' : '') + '</div></div>';
+      }).join('');
+      $('cats').innerHTML = Object.keys(allCats).map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') +
+        ['Mutual Funds', 'Market Insights', 'Tax & Planning', 'Retirement', 'Alternative Investments', 'Insurance', 'Company News'].map(function (c) { return '<option value="' + esc(c) + '">'; }).join('');
+    }).catch(function (x) { msg($('list-msg'), x.message, true); });
+  }
+  $('posts').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-a]'); if (!b) return;
+    var id = b.closest('[data-id]').getAttribute('data-id');
+    if (b.getAttribute('data-a') === 'edit') return openEditor(id);
+    b.disabled = true;
+    api('posts/' + id, { method: 'PATCH', body: JSON.stringify({ status: b.getAttribute('data-s') }) }).then(loadList).catch(function (x) { b.disabled = false; msg($('list-msg'), x.message, true); });
+  });
+  $('new-btn').addEventListener('click', function () { openEditor(null); });
+
+  /* ---- editor ---- */
+  function fill(p) {
+    current = p;
+    $('edit-title').textContent = p ? 'Edit post' : 'New post';
+    $('f-title').value = p ? p.title : ''; $('f-slug').value = p ? p.slug : ''; $('f-category').value = p ? (p.category || '') : '';
+    $('f-author').value = p ? p.author : 'Atharva Wealth'; $('f-summary').value = p ? (p.summary || '') : ''; $('f-metatitle').value = p ? (p.meta_title || '') : '';
+    $('f-cover').value = p ? (p.cover_image_url || '') : ''; $('f-alt').value = p ? (p.cover_image_alt || '') : '';
+    $('f-body').value = p ? p.body : ''; $('f-status').value = p ? p.status : 'draft';
+    slugTouched = Boolean(p); $('delete-btn').classList.toggle('hidden', !p);
+    var pl = $('preview-link'); pl.classList.toggle('hidden', !p); if (p) pl.href = '/blog/' + encodeURIComponent(p.slug) + '?preview=1';
+    msg($('form-msg'), ''); refresh();
+  }
+  function openEditor(id) {
+    show('edit-view');
+    if (!id) return fill(null);
+    api('posts/' + id).then(function (d) { fill(d.post); }).catch(function (x) { msg($('form-msg'), x.message, true); });
+  }
+  function refresh() {
+    $('slug-preview').textContent = $('f-slug').value || slugify($('f-title').value) || '...';
+    $('sum-count').textContent = $('f-summary').value.length;
+    var words = $('f-body').value.trim().split(/\s+/).filter(Boolean).length;
+    $('read-time').textContent = words ? '(' + words + ' words, ~' + Math.max(1, Math.ceil(words / 200)) + ' min read)' : '';
+    var c = $('f-cover').value.trim(), im = $('cover-preview');
+    if (/^(https:\/\/|\/)/.test(c)) { im.src = c; im.classList.remove('hidden'); } else { im.classList.add('hidden'); }
+  }
+  $('f-title').addEventListener('input', function () { if (!slugTouched) $('f-slug').value = slugify($('f-title').value); refresh(); });
+  $('f-slug').addEventListener('input', function () { slugTouched = true; refresh(); });
+  ['f-summary', 'f-body', 'f-cover'].forEach(function (id) { $(id).addEventListener('input', refresh); });
+  $('back-btn').addEventListener('click', loadList);
+
+  $('toolbar').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var t = $('f-body'), s = t.selectionStart, en = t.selectionEnd, v = t.value, sel = v.slice(s, en);
+    if (b.id === 'link-btn') {
+      var url = prompt('Link address (https://...)'); if (!url || !/^(https?:\/\/|\/)/.test(url)) return;
+      t.setRangeText('[' + (sel || 'link text') + '](' + url + ')', s, en, 'end');
+    } else if (b.dataset.wrap) { t.setRangeText(b.dataset.wrap + (sel || 'text') + b.dataset.wrap, s, en, 'end'); }
+    else if (b.dataset.ins) { t.setRangeText(b.dataset.ins + sel, s, en, 'end'); }
+    t.focus(); refresh();
+  });
+
+  $('f-file').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    var out = $('form-msg'); msg(out, 'Uploading image...');
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function () {
+      var max = 1600, k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      api('upload', { method: 'POST', body: JSON.stringify({ dataUrl: c.toDataURL('image/jpeg', 0.85) }) })
+        .then(function (d) { $('f-cover').value = d.url; msg(out, 'Image uploaded.'); refresh(); })
+        .catch(function (x) { msg(out, x.message, true); });
+    };
+    img.onerror = function () { msg(out, 'That file could not be read as an image.', true); };
+    img.src = url; this.value = '';
+  });
+
+  $('post-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var payload = {
+      title: $('f-title').value, slug: $('f-slug').value, category: $('f-category').value, author: $('f-author').value,
+      summary: $('f-summary').value, meta_title: $('f-metatitle').value, meta_description: $('f-summary').value,
+      cover_image_url: $('f-cover').value, cover_image_alt: $('f-alt').value, body: $('f-body').value, status: $('f-status').value
+    };
+    var btn = $('save-btn'); btn.disabled = true;
+    api(current ? 'posts/' + current.id : 'posts', { method: current ? 'PUT' : 'POST', body: JSON.stringify(payload) })
+      .then(function (d) { fill(d.post); msg($('form-msg'), 'Saved.'); })
+      .catch(function (x) { msg($('form-msg'), x.message, true); })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  $('delete-btn').addEventListener('click', function () {
+    if (!current || !confirm('Delete "' + current.title + '" permanently? This cannot be undone.')) return;
+    api('posts/' + current.id, { method: 'DELETE' }).then(loadList).catch(function (x) { msg($('form-msg'), x.message, true); });
+  });
+})();
+</script>

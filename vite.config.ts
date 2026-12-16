@@ -16,6 +16,11 @@ const pageNames = [
   'dsc',
   'success',
   'insights',
+  'blog',
+  'admin',
+  'privacy',
+  'terms',
+  '404',
 ]
 
 export default defineConfig({

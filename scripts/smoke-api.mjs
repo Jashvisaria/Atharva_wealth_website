@@ -1,0 +1,87 @@
+// Offline smoke test for the serverless code: stubs fetch (Supabase, Apps Script) and exercises handlers.
+import assert from 'node:assert/strict';
+process.env.SUPABASE_URL = 'https://stub.supabase.co';
+process.env.SUPABASE_SERVICE_ROLE_KEY = 'stub-service-key';
+process.env.ADMIN_USERNAME = 'staff';
+process.env.ADMIN_PASSWORD = 'correct horse battery';
+process.env.SESSION_SECRET = 'x'.repeat(40);
+process.env.GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/STUB/exec';
+process.env.FORM_SECRET = 'server-side-token';
+
+const db = []; const calls = [];
+globalThis.fetch = async (url, opts = {}) => {
+  calls.push({ url: String(url), opts });
+  const u = String(url);
+  if (u.startsWith('https://script.google.com')) return new Response('', { status: 302 });
+  if (u.includes('/rest/v1/blog_posts')) {
+    const method = opts.method || 'GET';
+    if (method === 'POST') { const row = { id: '11111111-1111-4111-8111-111111111111', created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...JSON.parse(opts.body) }; db.push(row); return Response.json([row], { status: 201 }); }
+    if (method === 'PATCH') { Object.assign(db[0], JSON.parse(opts.body)); return Response.json([db[0]]); }
+    if (method === 'DELETE') { const g = db.splice(0); return Response.json(g); }
+    if (u.includes('select=category')) return Response.json(db.filter(r => r.status === 'published').map(r => ({ category: r.category })));
+    if (u.includes('slug=eq.') && u.includes('select=id&')) return Response.json(db.filter(r => u.includes('slug=eq.' + r.slug + '&')).map(r => ({ id: r.id })));
+    let rows = db;
+    if (u.includes('status=eq.published')) rows = rows.filter(r => r.status === 'published');
+    const m = /slug=eq\.([a-z0-9-]+)/.exec(u); if (m) rows = rows.filter(r => r.slug === m[1]);
+    return Response.json(rows);
+  }
+  throw new Error('unexpected fetch ' + u);
+};
+const mkRes = () => { const r = { headers: {}, statusCode: 200, body: '', setHeader(k, v) { r.headers[k.toLowerCase()] = v; }, end(b) { r.body = b ?? ''; r.writableEnded = true; } }; return r; };
+const call = async (h, req) => { const res = mkRes(); await h({ headers: {}, query: {}, method: 'GET', socket: {}, ...req }, res); return res; };
+const { default: lead } = await import('../api/submit-lead.js');
+const { default: login } = await import('../api/admin/login.js');
+const { default: posts } = await import('../api/admin/posts/index.js');
+const { default: post1 } = await import('../api/admin/posts/[id].js');
+const { default: blogs } = await import('../api/blogs.js');
+const { default: page } = await import('../api/blog-post.js');
+const { default: sitemap } = await import('../api/sitemap.js');
+const { renderBody, slugify } = await import('../api/_lib/content.js');
+
+// leads
+let r = await call(lead, { method: 'POST', body: { name: 'A', whatsapp: '9029005170' } });
+assert.equal(r.statusCode, 400);
+r = await call(lead, { method: 'POST', body: { name: 'Asha Shah', whatsapp: '12345' } });
+assert.equal(r.statusCode, 400);
+r = await call(lead, { method: 'POST', body: { name: 'Asha Shah', whatsapp: '+919029005170', portfolio: '₹10 - ₹25 Lakhs', investorDna: 'Balanced Investor', dnaScore: 9, source: 'Test', submissionId: 'abc', calculators: { sip: { monthly: 25000, rate: 12, stepUp: 10, years: 15, total: '₹1.2 Cr' } } } });
+assert.equal(r.statusCode, 200, r.body);
+const sent = JSON.parse(calls.find(c => c.url.startsWith('https://script')).opts.body);
+assert.equal(sent.formToken, 'server-side-token'); assert.equal(sent.whatsapp, '+91 9029005170'); assert.match(sent.message, /Balanced Investor/); assert.match(sent.message, /SIP: Rs 25000/);
+r = await call(lead, { method: 'POST', body: { name: 'Asha Shah', whatsapp: '9029005170', submissionId: 'abc' } });
+assert.equal(JSON.parse(r.body).duplicate, true);
+r = await call(lead, { method: 'POST', body: { name: 'Bot', whatsapp: '9029005170', website: 'http://spam' } });
+assert.equal(r.statusCode, 200); // honeypot: silently dropped
+assert.equal((await call(lead, { method: 'GET' })).statusCode, 405);
+
+// admin auth
+assert.equal((await call(posts, { method: 'GET' })).statusCode, 401);
+assert.equal((await call(login, { method: 'POST', body: { username: 'staff', password: 'nope' } })).statusCode, 401);
+r = await call(login, { method: 'POST', body: { username: 'staff', password: 'correct horse battery' } });
+assert.equal(r.statusCode, 200); const cookie = r.headers['set-cookie'].split(';')[0];
+assert.match(r.headers['set-cookie'], /HttpOnly; Secure; SameSite=Strict/);
+const auth = { 'x-requested-with': 'aw-admin', cookie };
+assert.equal((await call(posts, { method: 'POST', headers: { cookie }, body: { title: 'x', body: 'y' } })).statusCode, 403); // CSRF header required
+assert.equal((await call(posts, { method: 'POST', headers: { cookie: cookie.slice(0, -2) + 'zz', 'x-requested-with': 'aw-admin' }, body: { title: 'x', body: 'y' } })).statusCode, 401); // tampered cookie
+
+// create / publish / read
+r = await call(posts, { method: 'POST', headers: auth, body: { title: 'SIP vs Lumpsum: What Works in 2026?', body: '## Heading\n\nHello **world** <script>alert(1)</script> [site](https://example.com)\n\n- a\n- b', category: 'Mutual Funds', summary: 'A short summary.', status: 'draft' } });
+assert.equal(r.statusCode, 201, r.body);
+const created = JSON.parse(r.body).post; assert.equal(created.slug, 'sip-vs-lumpsum-what-works-in-2026'); assert.equal(created.status, 'draft'); assert.equal(created.published_at, null);
+assert.equal(JSON.parse((await call(blogs, {})).body).posts.length, 0); // drafts never public
+assert.equal((await call(page, { query: { slug: created.slug } })).statusCode, 404);
+r = await call(post1, { method: 'PATCH', headers: auth, query: { id: created.id }, body: { status: 'published' } });
+assert.equal(r.statusCode, 200); assert.ok(db[0].published_at);
+assert.equal(JSON.parse((await call(blogs, {})).body).posts.length, 1);
+r = await call(page, { query: { slug: created.slug } });
+assert.equal(r.statusCode, 200);
+assert.ok(!r.body.includes('<script>alert(1)</script>'), 'body must be escaped');
+assert.match(r.body, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+assert.match(r.body, /<link rel="canonical" href="https:\/\/www\.atharvawealth\.com\/blog\/sip-vs-lumpsum-what-works-in-2026">/);
+assert.match(r.body, /"@type":"BlogPosting"/); assert.match(r.body, /property="og:type" content="article"/); assert.match(r.body, /Mutual fund investments are subject to market risks/);
+r = await call(sitemap, {}); assert.match(r.body, /https:\/\/www\.atharvawealth\.com\/blog\/sip-vs-lumpsum/); assert.ok(!r.body.includes('/success') && !r.body.includes('/admin'));
+r = await call(post1, { method: 'DELETE', headers: auth, query: { id: created.id } }); assert.equal(r.statusCode, 200);
+
+assert.equal(slugify('  Tax & Planning: 2026 — FAQ!! '), 'tax-and-planning-2026-faq');
+assert.ok(renderBody('![x](javascript:alert(1))').includes('<p>'), 'js: image URLs are not turned into <img>');
+assert.ok(!renderBody('[a](javascript:alert(1))').includes('<a '), 'js: links are not turned into anchors');
+console.log('API smoke tests passed');
