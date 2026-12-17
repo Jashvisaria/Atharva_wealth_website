@@ -16,6 +16,14 @@ export const GTM_BODY = `<!-- Google Tag Manager (noscript) -->
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->`;
 
+// Browser-tab / home-screen icons: gold-gradient "A" emblem matching the navbar logo. Bump ?v= to bust browser icon caches.
+export const ICON_LINKS = `<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
+    <link rel="shortcut icon" href="/favicon.ico?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
+    <link rel="manifest" href="/site.webmanifest?v=2">
+    <meta name="theme-color" content="#0D0D0D">`;
+
 export const abs = p => (/^https?:/.test(p) ? p : SITE.url + (p.startsWith('/') ? p : '/' + p));
 
 /* ---------- Structured data ---------- */
@@ -209,7 +217,7 @@ export function navHtml(active = '') {
 /* ---------- Document shell for generated pages ---------- */
 export const BASE_HEAD = `<meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    ${ICON_LINKS}
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">

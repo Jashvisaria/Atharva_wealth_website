@@ -169,4 +169,28 @@ assert.equal((await call(upload, { method: 'POST', body: { dataUrl: png } })).st
     assert.ok(home.includes(`href="${h}"`), `homepage missing link to ${h}`);
   }
 }
+
+// ---- service-page lead forms post through /api/submit-lead; every page carries the gold emblem icons ----
+{
+  const fs = await import('node:fs'); const { SERVICES } = await import('../api/_lib/services.js');
+  const files = [...SERVICES.map(x => `services/${x.slug}.html`), ...['pms', 'aif', 'mutual-funds', 'goal-planning'].map(x => `services/${x}.html`)];
+  for (const f of files) {
+    const h = fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+    assert.ok(/<form[^>]*data-lead-form[^>]*data-service="[^"]+"/.test(h), `${f} form not wired`);
+    assert.ok(!/<form class="space-y-4">/.test(h) && !/type="button" class="btn btn-gold[^>]*>\s*Request Callback/.test(h), `${f} has a dead form`);
+    assert.ok(h.includes('/aw-lead.js') && h.includes('/aw-service-form.js'), `${f} scripts`);
+  }
+  for (const f of fs.readdirSync(new URL('..', import.meta.url)).filter(x => x.endsWith('.html')).concat(fs.readdirSync(new URL('../services', import.meta.url)).map(x => 'services/' + x))) {
+    const h = fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+    assert.ok(h.includes('rel="apple-touch-icon"') && h.includes('/favicon.svg?v=2') && h.includes('/site.webmanifest'), `${f} icons`);
+  }
+  assert.ok(!/#863bff|#7e14ff|#47bfff/i.test(fs.readFileSync(new URL('../public/favicon.svg', import.meta.url), 'utf8')), 'favicon still purple');
+  for (const f of ['favicon.ico', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'site.webmanifest']) assert.ok(fs.existsSync(new URL('../public/' + f, import.meta.url)), f);
+  // the form script submits to the shared endpoint with the service as context
+  const js = fs.readFileSync(new URL('../public/aw-service-form.js', import.meta.url), 'utf8');
+  assert.ok(js.includes('AW.submitLead') && js.includes("'Service: '"));
+  const r2 = await call((await import('../api/submit-lead.js')).default, { method: 'POST', headers: { 'x-forwarded-for': '203.0.113.77' }, body: { name: 'Test User', whatsapp: '9876543210', portfolio: '', message: 'Enquiry: PMS | Page: /services/pms', source: 'Service: PMS' } });
+  assert.equal(r2.statusCode, 200, r2.body);
+  const sent = JSON.parse(lastCall().opts.body); assert.equal(sent.source, 'Service: PMS'); assert.match(sent.message, /Enquiry: PMS/);
+}
 console.log('API smoke tests passed');

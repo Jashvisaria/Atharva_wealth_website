@@ -27,7 +27,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <meta name="twitter:description" content="Access Portfolio Management Services from SEBI-registered portfolio managers through Atharva Wealth. Minimum investment is regulated; PMS carries market risk.">
     <meta name="twitter:image" content="https://www.atharvawealth.com/og-image.jpg">
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://www.atharvawealth.com/services/pms#webpage","url":"https://www.atharvawealth.com/services/pms","name":"Portfolio Management Services (PMS) Access | Atharva Wealth","description":"Access Portfolio Management Services from SEBI-registered portfolio managers through Atharva Wealth. Minimum investment is regulated; PMS carries market risk.","isPartOf":{"@id":"https://www.atharvawealth.com/#website"},"about":{"@id":"https://www.atharvawealth.com/#organization"},"inLanguage":"en-IN"},{"@type":"Service","name":"Portfolio Management Services","serviceType":"PMS referral and distribution","description":"Access Portfolio Management Services from SEBI-registered portfolio managers through Atharva Wealth. Minimum investment is regulated; PMS carries market risk.","provider":{"@id":"https://www.atharvawealth.com/#organization"},"areaServed":{"@type":"Country","name":"India"},"url":"https://www.atharvawealth.com/services/pms"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.atharvawealth.com/"},{"@type":"ListItem","position":2,"name":"Services","item":"https://www.atharvawealth.com/services"},{"@type":"ListItem","position":3,"name":"PMS","item":"https://www.atharvawealth.com/services/pms"}]}]}</script>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
+    <link rel="shortcut icon" href="/favicon.ico?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
+    <link rel="manifest" href="/site.webmanifest?v=2">
+    <meta name="theme-color" content="#0D0D0D">
     <!-- SEO:END -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet">
@@ -402,27 +407,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
                                 Schedule a consultation with our PMS specialists
                             </p>
                             
-                            <form class="space-y-4">
-                                <div>
-                                    <input type="text" placeholder="Your Name" class="w-full px-4 py-3 bg-obsidian/50 border border-gold-500/20 rounded-lg text-white placeholder-gray-500 focus:border-gold-500 focus:outline-none transition-colors">
-                                </div>
-                                <div>
-                                    <input type="email" placeholder="Email Address" class="w-full px-4 py-3 bg-obsidian/50 border border-gold-500/20 rounded-lg text-white placeholder-gray-500 focus:border-gold-500 focus:outline-none transition-colors">
-                                </div>
-                                <div>
-                                    <input type="tel" placeholder="Phone Number" class="w-full px-4 py-3 bg-obsidian/50 border border-gold-500/20 rounded-lg text-white placeholder-gray-500 focus:border-gold-500 focus:outline-none transition-colors">
-                                </div>
-                                <div>
-                                    <select class="w-full px-4 py-3 bg-obsidian/50 border border-gold-500/20 rounded-lg text-gray-400 focus:border-gold-500 focus:outline-none transition-colors">
-                                        <option value="" disabled selected>Investment Amount</option>
-                                        <option value="50L-1Cr" class="text-white">₹50 Lakhs - ₹1 Crore</option>
-                                        <option value="1Cr-5Cr" class="text-white">₹1 Crore - ₹5 Crores</option>
-                                        <option value="5Cr+" class="text-white">₹5 Crores+</option>
-                                    </select>
-                                </div>
-                                <button type="button" class="btn btn-gold w-full py-3 text-sm">
-                                    Request Callback
-                                </button>
+                            <form class="space-y-4" data-lead-form data-service="Portfolio Management Services (PMS)" novalidate>
+                                <div><input type="text" name="name" required placeholder="Your Name" autocomplete="name" class="w-full px-4 py-3 bg-obsidian/50 border border-gold-500/20 rounded-lg text-white placeholder-gray-500 focus:border-gold-500 focus:outline-none"></div>
+                                <div><input type="tel" name="phone" required placeholder="Phone / WhatsApp Number" autocomplete="tel" class="w-full px-4 py-3 bg-obsidian/50 border border-gold-500/20 rounded-lg text-white placeholder-gray-500 focus:border-gold-500 focus:outline-none"></div>
+                                <div><input type="email" name="email" placeholder="Email Address (optional)" autocomplete="email" class="w-full px-4 py-3 bg-obsidian/50 border border-gold-500/20 rounded-lg text-white placeholder-gray-500 focus:border-gold-500 focus:outline-none"></div>
+                                <div><select name="range" class="w-full px-4 py-3 bg-obsidian/50 border border-gold-500/20 rounded-lg text-gray-400 focus:border-gold-500 focus:outline-none"><option value="">Investment Amount</option><option value="₹50 Lakhs - ₹1 Crore" class="text-white">₹50 Lakhs - ₹1 Crore</option><option value="₹1 - ₹5 Crores" class="text-white">₹1 - ₹5 Crores</option><option value="Above ₹5 Crores" class="text-white">Above ₹5 Crores</option></select></div>
+                                <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">
+                                <button type="submit" class="btn btn-gold w-full py-3 text-sm">Request Callback</button>
+                                <p data-form-status role="status" class="hidden text-sm mt-3"></p>
                             </form>
                         </div>
 
@@ -544,5 +536,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </div>
         </div>
     </footer>
+    <script src="/aw-lead.js"></script>
+    <script src="/aw-service-form.js"></script>
 </body>
 </html>

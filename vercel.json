@@ -13,11 +13,6 @@
     { "source": "/admin/(.*)", "destination": "/admin", "permanent": false }
   ],
   "rewrites": [
-    { "source": "/services/mutual-funds", "destination": "/mutual-funds.html" },
-    { "source": "/services/goal-planning", "destination": "/goal-planning.html" },
-    { "source": "/services/pms", "destination": "/pms.html" },
-    { "source": "/services/aif", "destination": "/aif.html" },
-    { "source": "/services/dsc", "destination": "/dsc.html" },
     { "source": "/blog/:slug", "destination": "/api/blog-post?slug=:slug" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" }
   ],
