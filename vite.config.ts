@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { SERVICES } from './api/_lib/services.js'
 
 const pageNames = [
   'index',
@@ -21,6 +22,7 @@ const pageNames = [
   'privacy',
   'terms',
   '404',
+  ...SERVICES.map(s => `services/${s.slug}`),
 ]
 
 export default defineConfig({

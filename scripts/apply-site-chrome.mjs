@@ -8,6 +8,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PAGES } from '../api/_lib/pages.js';
+import { servicePageMain } from '../api/_lib/service-page.js';
+import { SERVICE_BY_SLUG } from '../api/_lib/services.js';
 import { seoBlock, footerHtml, navHtml, navKeyFor, documentShell } from '../api/_lib/layout.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -37,8 +39,15 @@ for (const file of generated) {
   console.log('generated', file);
 }
 
+// 1b) dedicated service pages (services/<slug>.html), rendered from api/_lib/services.js
+for (const p of PAGES.filter(p => p.generatedService)) {
+  fs.mkdirSync(path.join(root, 'services'), { recursive: true });
+  write(p.file, documentShell({ seo: seoFor(p), active: 'services', main: servicePageMain(SERVICE_BY_SLUG[p.generatedService]) }) + '\n');
+  console.log('generated', p.file);
+}
+
 // 2) existing static pages
-for (const p of PAGES.filter(p => !generated.includes(p.file))) {
+for (const p of PAGES.filter(p => !generated.includes(p.file) && !p.generatedService)) {
   let html = read(p.file);
   const block = `<!-- SEO:START -->\n    ${seoFor(p)}\n    <link rel="icon" type="image/svg+xml" href="/favicon.svg">\n    <!-- SEO:END -->`;
   if (html.includes('<!-- SEO:START -->')) {

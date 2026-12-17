@@ -1,12 +1,22 @@
 // Per-page SEO metadata + structured data. Consumed by scripts/apply-site-chrome.mjs and /api/sitemap.
 import { SITE } from './site.js';
 import { organizationGraph, breadcrumb, abs } from './layout.js';
+import { SERVICES, GROUPS, servicePath } from './services.js';
 
 const ORG = { '@id': SITE.url + '/#organization' };
 const crumbs = (...items) => breadcrumb([{ name: 'Home', path: '/' }, ...items]);
 const webPage = (type, p) => ({ '@type': type, '@id': abs(p.path) + '#webpage', url: abs(p.path), name: p.title, description: p.description, isPartOf: { '@id': SITE.url + '/#website' }, about: ORG, inLanguage: 'en-IN' });
 const service = (p, serviceType) => ({ '@type': 'Service', name: p.name, serviceType, description: p.description, provider: ORG, areaServed: { '@type': 'Country', name: 'India' }, url: abs(p.path) });
 const person = (f, p, sameBio) => ({ '@type': 'Person', '@id': abs(p.path) + '#person', name: f.name, jobTitle: f.title, url: abs(p.path), worksFor: ORG, description: sameBio });
+
+// One dedicated page per item in the Equity / Debt / Insurance product tree (content in services.js).
+const serviceDetail = (p, s) => ({ '@type': 'Service', '@id': abs(p.path) + '#service', name: s.name, serviceType: s.serviceType, category: GROUPS[s.group].label, description: s.description, provider: ORG, areaServed: { '@type': 'Country', name: 'India' }, url: abs(p.path), mainEntityOfPage: { '@id': abs(p.path) + '#webpage' } });
+const faqPage = (p, s) => ({ '@type': 'FAQPage', '@id': abs(p.path) + '#faq', mainEntity: s.faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+const SERVICE_PAGES = SERVICES.map(s => ({
+  file: `services/${s.slug}.html`, generatedService: s.slug, path: servicePath(s), name: s.name, priority: '0.7',
+  title: `${s.title} | Atharva Wealth`, description: s.description,
+  schema: p => [webPage('WebPage', p), serviceDetail(p, s), faqPage(p, s), crumbs({ name: 'Services', path: '/services' }, { name: s.name, path: p.path })],
+}));
 
 const f1 = SITE.founders[0], f2 = SITE.founders[1];
 
@@ -81,4 +91,5 @@ export const PAGES = [
     title: 'Staff Login | Atharva Wealth', description: 'Atharva Wealth staff area.', schema: () => [] },
   { file: '404.html', path: '/404', name: 'Not found', noindex: true, sitemap: false,
     title: 'Page Not Found | Atharva Wealth', description: 'The page you were looking for could not be found.', schema: () => [] },
+  ...SERVICE_PAGES,
 ];

@@ -135,4 +135,38 @@ r = await call(upload, { method: 'POST', headers: auth, body: { dataUrl: png } }
 assert.equal(lastCall().opts.headers.Authorization, 'Bearer eyJhbGciOi.storage.jwt'); delete process.env.SUPABASE_STORAGE_KEY;
 // not signed in: no detail leaks
 assert.equal((await call(upload, { method: 'POST', body: { dataUrl: png } })).statusCode, 401);
+
+// ---- dedicated service pages: one per Equity / Debt / Insurance item ----
+{
+  const fs = await import('node:fs'); const { SERVICES } = await import('../api/_lib/services.js'); const { PAGES } = await import('../api/_lib/pages.js');
+  const vite = fs.readFileSync(new URL('../vite.config.ts', import.meta.url), 'utf8');
+  assert.equal(SERVICES.length, 19);
+  const sm = (await call(sitemap, {})).body;
+  const titles = new Set(), descs = new Set();
+  for (const sv of SERVICES) {
+    const url = `https://www.atharvawealth.com/services/${sv.slug}`;
+    const html = fs.readFileSync(new URL(`../services/${sv.slug}.html`, import.meta.url), 'utf8');
+    assert.equal((html.match(/<title>/g) || []).length, 1, sv.slug);
+    const title = html.match(/<title>([^<]+)<\/title>/)[1], desc = html.match(/<meta name="description" content="([^"]+)"/)[1];
+    assert.ok(!titles.has(title) && !descs.has(desc), `duplicate title/description: ${sv.slug}`); titles.add(title); descs.add(desc);
+    assert.ok(desc.length >= 80 && desc.length <= 170, `${sv.slug} description length ${desc.length}`);
+    assert.ok(html.includes(`<link rel="canonical" href="${url}">`), `${sv.slug} canonical`);
+    for (const og of ['og:title', 'og:description', 'og:url', 'og:image', 'og:type']) assert.ok(html.includes(`property="${og}"`), `${sv.slug} ${og}`);
+    assert.ok(html.includes(`<meta property="og:url" content="${url}">`));
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    const types = ld['@graph'].map(n => n['@type']); for (const t of ['WebPage', 'Service', 'FAQPage', 'BreadcrumbList']) assert.ok(types.includes(t), `${sv.slug} ${t}`);
+    assert.ok(/<h1[^>]*>[^<]+<\/h1>/.test(html), `${sv.slug} h1`);
+    assert.ok(sm.includes(`<loc>${url}</loc>`), `${sv.slug} in sitemap`);
+    assert.ok(vite.includes('services/${s.slug}') || vite.includes('SERVICES'), 'vite entry');
+    assert.ok(PAGES.some(p => p.path === `/services/${sv.slug}` && !p.noindex));
+  }
+  // every product-tree card on /services and the homepage points at a page that exists
+  const svc = fs.readFileSync(new URL('../services.html', import.meta.url), 'utf8'), home = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const hrefs = [...svc.matchAll(/<a href="(\/services\/[a-z0-9-]+)" class="product-item/g)].map(m => m[1]);
+  assert.equal(hrefs.length, 21); assert.equal(new Set(hrefs).size, 21);
+  for (const h of [...hrefs, ...SERVICES.map(x => '/services/' + x.slug)]) {
+    assert.ok(PAGES.some(p => p.path === h), `${h} has no page`);
+    assert.ok(home.includes(`href="${h}"`), `homepage missing link to ${h}`);
+  }
+}
 console.log('API smoke tests passed');
