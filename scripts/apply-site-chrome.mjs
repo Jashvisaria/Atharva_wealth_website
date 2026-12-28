@@ -19,7 +19,7 @@ const write = (f, s) => fs.writeFileSync(path.join(root, f), s);
 
 const CLEAN = {
   'index': '/', 'about': '/about', 'services': '/services', 'insights': '/insights', 'tools': '/tools', 'contact': '/contact',
-  'founder': '/founder', 'meghna': '/meghna', 'success': '/success', 'pms': '/services/pms', 'aif': '/services/aif',
+  'founder': '/founder', 'meghna': '/meghna', 'success': '/success', 'pms': '/services/pms', 'aif': '/services/aif-equity',
   'mutual-funds': '/services/mutual-funds', 'goal-planning': '/services/goal-planning', 'dsc': '/services/dsc',
   'blog': '/blog', 'privacy': '/privacy', 'terms': '/terms',
 };

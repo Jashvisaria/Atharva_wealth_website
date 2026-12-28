@@ -139,7 +139,7 @@ export function footerHtml() {
                         <li><a href="/services/mutual-funds" class="${L}">Mutual Funds</a></li>
                         <li><a href="/services/goal-planning" class="${L}">Goal-Based Planning</a></li>
                         <li><a href="/services/pms" class="${L}">Portfolio Management (PMS)</a></li>
-                        <li><a href="/services/aif" class="${L}">Alternative Investment Funds</a></li>
+                        <li><a href="/services/aif-equity" class="${L}">Alternative Investment Funds</a></li>
                         <li><a href="/services/dsc" class="${L}">Digital Signature (DSC)</a></li>
                         <li><a href="/services" class="${L}">All Services</a></li>
                         <li><a href="/founder" class="${L}">Our Founder</a></li>

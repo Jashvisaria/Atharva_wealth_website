@@ -53,6 +53,8 @@ async function toEmail(row) {
 }
 
 export default async function handler(req, res) {
+  // Not a page: crawlers that GET it should see a plain 404.
+  if (req.method === 'GET' || req.method === 'HEAD') return send(res, 404, { error: 'Not found' });
   if (req.method !== 'POST') return methodNotAllowed(res, ['POST']);
   const ip = clientIp(req);
   if (rateLimited('lead:' + ip, 6, 10 * 60 * 1000)) return send(res, 429, { error: 'Too many requests. Please try again shortly.' });

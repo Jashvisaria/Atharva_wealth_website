@@ -28,7 +28,15 @@ export async function sb(path, { method = 'GET', body, prefer } = {}) {
   const { url, key } = cfg();
   const headers = { ...authHeaders(key), 'Content-Type': 'application/json' };
   if (prefer) headers.Prefer = prefer;
-  const r = await fetch(`${url}/rest/v1/${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const request = h => fetch(`${url}/rest/v1/${path}`, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
+  let r = await request(headers);
+  // Same fallback as Storage: some projects reject an sb_ key sent as `apikey` only. A 401/403 means nothing
+  // was written, so repeating a POST/PATCH/DELETE is safe. If the retry is also refused, report the first
+  // answer (the Bearer attempt tends to fail with a less useful "Invalid JWT").
+  if (key.startsWith('sb_') && [401, 403].includes(r.status)) {
+    const retry = await request({ ...headers, Authorization: `Bearer ${key}` });
+    if (![401, 403].includes(retry.status)) r = retry;
+  }
   const text = await r.text();
   let data = null;
   try { data = text ? JSON.parse(text) : null; } catch { data = text; }

@@ -1,31 +1,42 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "cleanUrls": true,
-  "trailingSlash": false,
   "redirects": [
-    { "source": "/index.html", "destination": "/", "permanent": true },
-    { "source": "/mutual-funds(\\.html)?", "destination": "/services/mutual-funds", "permanent": true },
-    { "source": "/goal-planning(\\.html)?", "destination": "/services/goal-planning", "permanent": true },
-    { "source": "/pms(\\.html)?", "destination": "/services/pms", "permanent": true },
-    { "source": "/aif(\\.html)?", "destination": "/services/aif", "permanent": true },
-    { "source": "/dsc(\\.html)?", "destination": "/services/dsc", "permanent": true },
-    { "source": "/admin/(.*)", "destination": "/admin", "permanent": false }
+    {"source": "/index(\\.html)?{/}?", "destination": "/", "statusCode": 301},
+    {"source": "/index.php{/}?", "destination": "/", "statusCode": 301},
+    {"source": "/home.html", "destination": "/", "statusCode": 301},
+    {"source": "/mutual(\\.html)?{/}?", "destination": "/services/mutual-funds", "statusCode": 301},
+    {"source": "/mutual-funds(\\.html)?{/}?", "destination": "/services/mutual-funds", "statusCode": 301},
+    {"source": "/pms(\\.html)?{/}?", "destination": "/services/pms", "statusCode": 301},
+    {"source": "/aif(\\.html)?{/}?", "destination": "/services/aif-equity", "statusCode": 301},
+    {"source": "/goal-planning(\\.html)?{/}?", "destination": "/services/goal-planning", "statusCode": 301},
+    {"source": "/dsc(\\.html)?{/}?", "destination": "/services/dsc", "statusCode": 301},
+    {"source": "/index.php/mutual-fund{/}?", "destination": "/services/mutual-funds", "statusCode": 301},
+    {"source": "/index.php/blog{/}?", "destination": "/blog", "statusCode": 301},
+    {"source": "/index.php/alternate-investment-funds-aif{/}?", "destination": "/services/aif-equity", "statusCode": 301},
+    {"source": "/index.php/direct-equity-investments{/}?", "destination": "/services/direct-equity-broking", "statusCode": 301},
+    {"source": "/index.php/contact{/}?", "destination": "/contact", "statusCode": 301},
+    {"source": "/index.php/2023/05/19/investing-in-real-estate-pros-and-cons-of-including-property-in-your-portfolio{/}?", "destination": "/blog", "statusCode": 301},
+    {"source": "/:path((?!admin|404|pe\\.|de\\.|ins\\.|api/|index\\.php/).+).html", "destination": "/:path", "statusCode": 301},
+    {"source": "/:path((?!admin/|pe\\.html|de\\.html|ins\\.html|api/|index\\.php/).+)/", "destination": "/:path", "statusCode": 301}
   ],
   "rewrites": [
-    { "source": "/blog/:slug", "destination": "/api/blog-post?slug=:slug" },
-    { "source": "/sitemap.xml", "destination": "/api/sitemap" }
+    {"source": "/blog/:slug", "destination": "/api/blog-post?slug=:slug"},
+    {"source": "/sitemap.xml", "destination": "/api/sitemap"},
+    {"source": "/index.php/2023/03/01/hello-world{/}?", "destination": "/api/gone"},
+    {"source": "/index.php/insurance{/}?", "destination": "/api/gone"},
+    {"source": "/index.php/category/uncategorized{/}?", "destination": "/api/gone"},
+    {"source": "/index.php/feed{/}?", "destination": "/api/gone"},
+    {"source": "/index.php/author/admin{/}?", "destination": "/api/gone"},
+    {"source": "/pe.html{/}?", "destination": "/api/gone"},
+    {"source": "/de.html{/}?", "destination": "/api/gone"},
+    {"source": "/ins.html{/}?", "destination": "/api/gone"},
+    {"source": "/admin/(.*)", "destination": "/admin.html"},
+    {"source": "/:path((?!api/|index\\.php).+)", "destination": "/:path.html"}
   ],
   "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" }
-      ]
-    },
-    { "source": "/admin", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" }] },
-    { "source": "/api/admin/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }
+    {"source": "/(.*)", "headers": [{"key": "X-Content-Type-Options", "value": "nosniff"}, {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"}, {"key": "X-Frame-Options", "value": "SAMEORIGIN"}]},
+    {"source": "/admin(\\.html|/.*)?", "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}, {"key": "Cache-Control", "value": "no-store"}]},
+    {"source": "/api/admin/(.*)", "headers": [{"key": "Cache-Control", "value": "no-store"}]}
   ]
 }

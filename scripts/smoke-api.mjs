@@ -62,7 +62,8 @@ r = await call(lead, { method: 'POST', body: { name: 'Asha Shah', whatsapp: '902
 assert.equal(JSON.parse(r.body).duplicate, true);
 r = await call(lead, { method: 'POST', body: { name: 'Bot', whatsapp: '9029005170', website: 'http://spam' } });
 assert.equal(r.statusCode, 200); // honeypot: silently dropped
-assert.equal((await call(lead, { method: 'GET' })).statusCode, 405);
+for (const method of ['GET', 'HEAD']) assert.equal((await call(lead, { method })).statusCode, 404);
+assert.equal((await call(lead, { method: 'PUT' })).statusCode, 405);
 
 // admin auth
 assert.equal((await call(posts, { method: 'GET' })).statusCode, 401);
@@ -129,6 +130,24 @@ globalThis.__bearerOnly = false; globalThis.__alwaysRls = true;
 r = await call(upload, { method: 'POST', headers: auth, body: { dataUrl: png } });
 assert.match(JSON.parse(r.body).detail, /apikey-only: HTTP 400.*apikey\+bearer: HTTP 400.*row-level security/);
 globalThis.__alwaysRls = false;
+// PostgREST: an sb_ key refused as apikey-only is retried with Bearer; a legacy JWT is not retried
+{
+  const { sb } = await import('../api/_lib/supabase.js');
+  const stub = globalThis.fetch; let seen = [];
+  const run = async (key, answer) => {
+    seen = []; process.env.SUPABASE_SERVICE_ROLE_KEY = key;
+    globalThis.fetch = async (u, o) => { seen.push(o.headers.Authorization); return answer(o.headers); };
+    return sb('blog_posts?select=id');
+  };
+  const refused = m => Response.json({ message: m }, { status: 401 });
+  for (const status of [401, 403]) {
+    assert.deepEqual(await run('sb_secret_abc123', h => (h.Authorization ? Response.json([]) : Response.json({}, { status }))), []);
+    assert.deepEqual(seen, [undefined, 'Bearer sb_secret_abc123']);
+  }
+  await assert.rejects(run('sb_secret_abc123', h => refused(h.Authorization ? 'Invalid JWT' : 'first answer')), /first answer/);
+  await assert.rejects(run('eyJhbGciOi.legacy.jwt', () => refused('nope')), /nope/); assert.equal(seen.length, 1);
+  globalThis.fetch = stub; process.env.SUPABASE_SERVICE_ROLE_KEY = 'sb_secret_abc123';
+}
 // optional dedicated storage key
 process.env.SUPABASE_STORAGE_KEY = 'eyJhbGciOi.storage.jwt';
 r = await call(upload, { method: 'POST', headers: auth, body: { dataUrl: png } });
@@ -192,5 +211,28 @@ assert.equal((await call(upload, { method: 'POST', body: { dataUrl: png } })).st
   const r2 = await call((await import('../api/submit-lead.js')).default, { method: 'POST', headers: { 'x-forwarded-for': '203.0.113.77' }, body: { name: 'Test User', whatsapp: '9876543210', portfolio: '', message: 'Enquiry: PMS | Page: /services/pms', source: 'Service: PMS' } });
   assert.equal(r2.statusCode, 200, r2.body);
   const sent = JSON.parse(lastCall().opts.body); assert.equal(sent.source, 'Service: PMS'); assert.match(sent.message, /Enquiry: PMS/);
+}
+// ---- SEO routing: 301 only, no chains, 410s, exact sitemap ----
+{
+  const fs = await import('node:fs'); const { PAGES } = await import('../api/_lib/pages.js');
+  const cfg = JSON.parse(fs.readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
+  assert.ok(!('cleanUrls' in cfg) && !('trailingSlash' in cfg), 'these run before custom redirects and create 2-hop chains');
+  const paths = new Set(PAGES.filter(p => !p.noindex).map(p => p.path));
+  for (const x of cfg.redirects) {
+    assert.equal(x.statusCode, 301, x.source);
+    assert.ok(x.destination === '/:path' || paths.has(x.destination), `redirect target is not a live page: ${x.destination}`);
+  }
+  assert.equal(new Set(cfg.redirects.map(x => x.source)).size, cfg.redirects.length, 'duplicate redirect');
+  assert.ok(!cfg.headers.some(h => h.has), 'parameter URLs rely on their canonical, not noindex');
+  for (const f of ['services.html', 'services/goal-planning.html', 'services/mutual-funds.html', 'index.html']) {
+    assert.ok(!fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8').includes('href="/services/aif"'), `${f} links the old AIF page`);
+  }
+  const r3 = await call((await import('../api/gone.js')).default, {});
+  assert.equal(r3.statusCode, 410);
+  const xml = (await call(sitemap, {})).body;
+  const locs = [...xml.matchAll(/<url><loc>([^<]+)<\/loc><lastmod>/g)].map(m => m[1].replace('https://www.atharvawealth.com', '')).filter(l => !l.startsWith('/blog/'));
+  const want = ['/', '/services', '/contact', '/about', '/founder', '/meghna', '/insights', '/tools', '/blog', '/terms', '/privacy',
+    ...['mutual-funds', 'pms', 'aif-equity', 'direct-equity-broking', 'sif', 'unlisted-equity', 'private-equity', 'startup-investing', 'listed-ncds', 'unlisted-ncds', 'real-estate-ncd', 'p2p-lending', 'aif-debt', 'bonds', 'invoice-discounting', 'life-insurance', 'general-insurance', 'health-insurance', 'travel-insurance', 'critical-illness-cover', 'group-insurance', 'dsc'].map(s => '/services/' + s)];
+  assert.deepEqual(locs.sort(), want.sort());
 }
 console.log('API smoke tests passed');
